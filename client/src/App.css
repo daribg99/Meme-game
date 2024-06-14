@@ -1,8 +1,35 @@
-#root {
+.loginForm {
   max-width: 1280px;
   margin: 0 auto;
   padding: 2rem;
   text-align: center;
+}
+.header {
+  background-color: #f7f8f9;
+  min-height: 1vh;
+  display: flex;
+  flex-direction: column;
+  align-items: left;
+  justify-content: top;
+  font-size: calc(10px + 2vmin);
+  color: rgb(238, 134, 134);
+  
+
+  /* Aggiungi la classe specificata */
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: #a67878;
+  cursor: pointer;
+  transition: border-color 0.25s;
 }
 
 .logo {
@@ -16,6 +43,12 @@
 }
 .logo.react:hover {
   filter: drop-shadow(0 0 2em #61dafbaa);
+}
+
+body {
+  background-color: #e8a363; /* Colore di sfondo desiderato */
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 @keyframes logo-spin {
@@ -38,5 +71,5 @@
 }
 
 .read-the-docs {
-  color: #888;
+  color: #e3622b;
 }

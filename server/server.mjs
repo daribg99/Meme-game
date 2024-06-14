@@ -67,37 +67,49 @@ app.get('/api/memes', (request, response) => {
 // PUT api/memes
 app.put('/api/memes', (request, response) => {
     restoreAllMemes()
-        .then( () => response.json())
+        .then(() => response.json())
         .catch(() => response.status(500).end());
 });
 
-// POST /api/sessions
+// API FOR MENAGE SESSIONS
+
 app.post('/api/sessions', function (req, res, next) {
-    passport.authenticate('local', function (err, user, info) {
-        if (err) {
+    passport.authenticate('local', (err, user, info) => {
+        if (err)
             return next(err);
-        }
         if (!user) {
-            return res.status(401).send(info);
+            // display wrong login messages
+            return res.status(401).json({ error: info });
         }
-        req.logIn(user, function (err) {
-            if (err) {
+        // success, perform the login and extablish a login session
+        req.login(user, (err) => {
+            if (err)
                 return next(err);
-            }
-            return res.status(201).json(req.user); // req.user contiene i dati dell'utente autenticato e mandiamo indietro i dati dell'utente
+
+            // req.user contains the authenticated user, we send all the user info back
+            // this is coming from userDao.getUserByCredentials() in LocalStratecy Verify Function
+            return res.json(req.user);
         });
     })(req, res, next);
 });
 
+// GET /api/sessions/current
+// This route checks whether the user is logged in or not.
+app.get('/api/sessions/current', (req, res) => {
+    if (req.isAuthenticated()) {
+        res.status(200).json(req.user);
+    }
+    else
+        res.status(401).json({ error: 'Not authenticated' });
+});
 
-
-// DELETE /api/session/current -- NEW
+// DELETE /api/session/current
+// This route is used for loggin out the current user.
 app.delete('/api/sessions/current', (req, res) => {
     req.logout(() => {
         res.end();
     });
 });
-
 app.listen(port, () => {
     console.log(`Server listening at http://localhost:${port}`);
 });

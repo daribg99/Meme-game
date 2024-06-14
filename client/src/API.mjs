@@ -1,46 +1,42 @@
 import { Meme,Caption,Association } from "../../server/MCAModels.mjs";
 const SERVER_URL = 'http://localhost:3001';
 
+
 const logIn = async (credentials) => {
-    const response = await fetch(SERVER_URL + '/api/sessions', {
+    return await fetch(SERVER_URL + '/sessions', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
         },
-        credentials: 'include',
+        credentials: 'include',  // this parameter specifies that authentication cookie must be forwared. It is included in all the authenticated APIs.
         body: JSON.stringify(credentials),
-    });
-    if (response.ok) {
-        const user = await response.json();
-        return user;
-    }
-    else {
-        const errDetails = await response.text();
-        throw errDetails;
-    }
+    }).then(handleInvalidResponse)
+    .then(response => response.json());
 };
+  
 
-// NEW
 const getUserInfo = async () => {
-    const response = await fetch(SERVER_URL + '/api/sessions/current', {
-        credentials: 'include',
-    });
-    const user = await response.json();
-    if (response.ok) {
-        return user;
-    } else {
-        throw user;  // an object with the error coming from the server
-    }
-};
-
-// NEW
-const logOut = async () => {
-    const response = await fetch(SERVER_URL + '/api/sessions/current', {
-        method: 'DELETE',
+    return await fetch(SERVER_URL + '/sessions/current', {
         credentials: 'include'
-    });
-    if (response.ok)
-        return null;
+    }).then(handleInvalidResponse)
+    .then(response => response.json());
+};
+  
+  
+  const logOut = async() => {
+    return await fetch(SERVER_URL + '/sessions/current', {
+      method: 'DELETE',
+      credentials: 'include'
+    }).then(handleInvalidResponse);
+  }
+
+  function handleInvalidResponse(response) {
+    if (!response.ok) { throw Error(response.statusText) }
+    let type = response.headers.get('Content-Type');
+    if (type !== null && type.indexOf('application/json') === -1){
+        throw new TypeError(`Expected JSON, got ${type}`)
+    }
+    return response;
 }
 
 export default { logIn, getUserInfo, logOut };
