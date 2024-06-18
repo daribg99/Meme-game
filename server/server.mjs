@@ -2,15 +2,18 @@ import express, { response } from 'express';
 import morgan from 'morgan';
 import cors from 'cors';
 import { getUser } from './user-dao.mjs';
-
+import path from 'path';
 import passport from 'passport';
 import LocalStrategy from 'passport-local';
 import session from 'express-session';
+import { fileURLToPath } from 'url';
 
-import { getRandomMeme, restoreAllMemes } from './mca-dao.mjs';
+import { getRandomMeme, getSevenCaptions, restoreAllMemes, isCaptionAssociatedToMeme } from './mca-dao.mjs';
 
 const app = express();
 const port = 3001;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // middleware
 app.use(express.json());
@@ -55,21 +58,7 @@ app.use(session({
 }));
 app.use(passport.authenticate('session'));
 
-/* ROUTES */
 
-// GET /api/meme
-app.get('/api/memes', (request, response) => {
-    getRandomMeme()
-        .then(meme => response.json(meme))
-        .catch(() => response.status(500).end());
-});
-
-// PUT api/memes
-app.put('/api/memes', (request, response) => {
-    restoreAllMemes()
-        .then(() => response.json())
-        .catch(() => response.status(500).end());
-});
 
 // API FOR MENAGE SESSIONS
 
@@ -110,6 +99,53 @@ app.delete('/api/sessions/current', (req, res) => {
         res.end();
     });
 });
+
+/* ROUTES */
+
+// Route to get a random meme
+app.get('/api/memes', (request, response) => {
+    getRandomMeme()
+        .then(meme => response.json(meme))
+        .catch(() => response.status(500).end());
+});
+
+// Route to get 7 captions for a meme
+app.get('/api/captions/meme/:id',  async (req,res) =>{
+        try{
+            const captions = await getSevenCaptions(req.params.id);
+            if(captions.error){
+                res.status(404).json(captions);
+            } else {
+                res.json(captions);
+            }
+        } catch (err) {
+            res.status(500).end();
+        }
+});
+
+// Route for checking if caption is correct
+app.get('/api/memes/:memeId/captions/:captionId', async (req, res) => {
+    try{
+        const response = await isCaptionAssociatedToMeme(req.params.memeId, req.params.captionId);
+        if(response.error){
+            res.status(404).json(response);
+        } else {
+            res.json(response);
+        }
+    }catch(err){
+        res.status(500).end();
+    }
+});
+
+// Route to restore all memes
+app.put('/api/memes', (request, response) => {
+    restoreAllMemes()
+        .then(() => response.json())
+        .catch(() => response.status(500).end());
+});
+
+app.use('/public/images', express.static(path.join(__dirname, 'public/images')));
+
 app.listen(port, () => {
     console.log(`Server listening at http://localhost:${port}`);
 });

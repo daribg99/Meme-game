@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './App.css'
-import API from './API.mjs';
+
 import { LoginForm } from './components/AuthComponents.jsx';
 import { NotFound } from './components/NotFoundComponent.jsx';
 import {  Routes, Route } from 'react-router-dom';
 import { Game } from './components/PageLayoutComponent.jsx';
 import { Outlet } from 'react-router-dom';
 import { Header } from './components/Header.jsx';
+import API from './API.js';
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -16,6 +17,30 @@ function App() {
   const [message, setMessage] = useState({ msg: '', type: '' });
 
   const [count, setCount] = useState(0)
+
+  
+  const [shouldRefresh,setShouldRefresh] = useState(true);
+
+  const [meme,setMeme] = useState(null);
+  const [captions,setCaptions] = useState([]);
+
+  useEffect(() => {
+    const fetchMemeAndCaptions = async () => {
+        try {
+            const meme = await API.getRandomMeme();
+            setMeme(meme);  
+            console.log("Il meme in App è: " + meme.id + " " + meme.image + " " + meme.used);         
+            const caps = await API.getSevenCaptions(meme.id);
+            setCaptions(caps);
+        } catch (error) {
+            console.error("Errore durante il fetch dei meme e delle captions", error);
+        }
+    };
+    fetchMemeAndCaptions();
+}, []);
+
+
+
   /*
   useEffect(() => {
     const checkAuth = async () => {
@@ -62,12 +87,14 @@ function App() {
          </>
     )
      */
+    
+
   return (
    <>
     
     <Routes>
-      <Route path='/' element={<LoginForm />} />
-      <Route path='/memes/' element={<Game />} /> {/* Utilizza Outlet per inserire Header e Game insieme */}
+      <Route path='/' loggedIn={loggedIn} element={<LoginForm />} />
+      <Route path='/memes/'  element={<Game meme={meme} captions={captions} />} /> {/* Utilizza Outlet per inserire Header e Game insieme */}
       <Route path='*' element={<NotFound />} />
     </Routes>
     </>

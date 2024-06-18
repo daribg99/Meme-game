@@ -1,3 +1,4 @@
+
 .loginForm {
   max-width: 1280px;
   margin: 0 auto;
@@ -5,22 +6,14 @@
   text-align: center;
 }
 .header {
-  background-color: #f7f8f9;
+  background-color: #cfe1a5;
   min-height: 1vh;
-  display: flex;
-  flex-direction: column;
-  align-items: left;
-  justify-content: top;
-  font-size: calc(10px + 2vmin);
   color: rgb(238, 134, 134);
-  
-
-  /* Aggiungi la classe specificata */
   padding-top: 1rem;
   padding-bottom: 1rem;
 }
 
-button {
+.button {
   border-radius: 8px;
   border: 1px solid transparent;
   padding: 0.6em 1.2em;
@@ -31,7 +24,11 @@ button {
   cursor: pointer;
   transition: border-color 0.25s;
 }
-
+/*
+.custom-navbar {
+  background-color: rgb(221, 119, 119);
+}
+*/
 .logo {
   height: 6em;
   padding: 1.5em;

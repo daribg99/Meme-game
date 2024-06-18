@@ -9,6 +9,7 @@ import {
     MDBCol,
     MDBInput
 } from 'mdb-react-ui-kit';
+import { Button } from 'react-bootstrap';
 
 function LoginForm(props) {
     const navigate = useNavigate(); // Inizializza l'hook useNavigate
@@ -60,5 +61,17 @@ function LoginForm(props) {
         </MDBContainer>
     );
 }
+function LogoutButton(props) {
+    return (
+      <Button className="button" variant="outline-light" onClick={props.logout}>Logout</Button>
+    )
+  }
 
-export { LoginForm };
+  function LoginButton() {
+    const navigate = useNavigate();
+    return (
+      <Button className="button" variant="outline-light" onClick={()=> navigate('/')}>Login</Button>
+    )
+  }
+
+export { LoginForm,LoginButton,LogoutButton };

@@ -73,7 +73,7 @@ export const getCaptionById = (id) => {
 // Funzione per controllare se una caption è associata a un meme
 export const isCaptionAssociatedToMeme = (idMeme, idCaption) => {
     return new Promise((resolve, reject) => {
-        const sql = 'SELECT * FROM association WHERE IdMeme = ? AND IdCaption = ?';
+        const sql = 'SELECT * FROM associations WHERE IdMeme = ? AND IdCaption = ?';
         dbMeme.get(sql, [idMeme, idCaption], (err, row) => {
             if (err) {
                 reject(err);
@@ -88,22 +88,41 @@ export const isCaptionAssociatedToMeme = (idMeme, idCaption) => {
 export const getSevenCaptions = (idMeme) => {
     return new Promise((resolve, reject) => {
         const captions = [];
+        const captionsComplete = [];
         // Estraggo tutte le caption associate al meme
-        const sql = 'SELECT * FROM association WHERE IdMeme = ? ORDER BY RANDOM() LIMIT 2';
-        // Estraggo 2 meme tra quelli associati
+        const sql = 'SELECT * FROM associations WHERE IdMeme = ? ORDER BY RANDOM() LIMIT 2';
         dbMeme.all(sql, [idMeme], (err, rows) => {
             if (err) {
                 reject(err);
             } else {
-                captions.push(...rows.map(row => new Caption(row.IdCaption, row.Text)));
-                // Estraggo altre 5 captions escludendo quelle associate
-                const sql = 'SELECT * FROM caption WHERE id NOT IN (SELECT IdCaption FROM association WHERE IdMeme = ?) ORDER BY RANDOM() LIMIT 5';
-                dbMeme.all(sql, [idMeme], (err, rows) => {
+                // Inserisco gli id dei caption nel vettore
+                rows.forEach(row => {
+                    captions.push(row.idCaption);
+                });
+                // Estraggo 5 caption casuali non associate al meme
+                const sql = 'SELECT * FROM associations WHERE IdCaption NOT IN (?) ORDER BY RANDOM() LIMIT 5';
+                dbMeme.all(sql, [captions.join(',')], (err, rows) => {
                     if (err) {
                         reject(err);
                     } else {
-                        captions.push(...rows.map(row => new Caption(row.id, row.text)));
-                        resolve(captions);
+                        rows.forEach(row => {
+                            captions.push(row.idCaption);
+                        });
+                        // Estraggo il campo text con una query sql per costruire l'oggetto caption
+                        const sql = `SELECT * FROM captions WHERE id IN (${captions.join(',')})`;
+
+                            dbMeme.all(sql, (err, rows) => {
+                                if (err) {
+                                    reject(err);
+                                } else {
+                                    rows.forEach(row => {
+                                        const caption = new Caption(row.id, row.text);
+                                        console.log("caption: ", caption); 
+                                        captionsComplete.push(caption);
+                                    });
+                                    resolve(captionsComplete);
+                                }
+                            });
                     }
                 });
             }
