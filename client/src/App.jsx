@@ -29,7 +29,7 @@ function App() {
         try {
             const meme = await API.getRandomMeme();
             setMeme(meme);  
-            console.log("Il meme in App è: " + meme.id + " " + meme.image + " " + meme.used);         
+            console.log("Il meme in App è: " + meme.id + " " + meme.image + " " + meme.used)         
             const caps = await API.getSevenCaptions(meme.id);
             setCaptions(caps);
         } catch (error) {

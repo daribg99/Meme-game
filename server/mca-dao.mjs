@@ -87,45 +87,59 @@ export const isCaptionAssociatedToMeme = (idMeme, idCaption) => {
 // Funzione per recuperare 7 caption, 5 casuali e 2 associate a un meme
 export const getSevenCaptions = (idMeme) => {
     return new Promise((resolve, reject) => {
-        const captions = [];
-        const captionsComplete = [];
+        const correctCaptions = [];
+        const allCorrectCaptionIds = [];
+        const finalCaptions = [];
+
         // Estraggo tutte le caption associate al meme
-        const sql = 'SELECT * FROM associations WHERE IdMeme = ? ORDER BY RANDOM() LIMIT 2';
-        dbMeme.all(sql, [idMeme], (err, rows) => {
+        const sqlCorrect = 'SELECT * FROM associations WHERE IdMeme = ? ORDER BY RANDOM() LIMIT 2';
+        dbMeme.all(sqlCorrect, [idMeme], (err, rows) => {
             if (err) {
                 reject(err);
             } else {
-                // Inserisco gli id dei caption nel vettore
                 rows.forEach(row => {
-                    captions.push(row.idCaption);
+                    correctCaptions.push(row.idCaption);
                 });
-                // Estraggo 5 caption casuali non associate al meme
-                const sql = 'SELECT * FROM associations WHERE IdCaption NOT IN (?) ORDER BY RANDOM() LIMIT 5';
-                dbMeme.all(sql, [captions.join(',')], (err, rows) => {
+
+                // Estraggo tutti gli id delle caption associate al meme
+                const sqlAllCorrect = 'SELECT idCaption FROM associations WHERE IdMeme = ? ORDER BY RANDOM()';
+                dbMeme.all(sqlAllCorrect, [idMeme], (err, rows) => {
                     if (err) {
                         reject(err);
                     } else {
                         rows.forEach(row => {
-                            captions.push(row.idCaption);
+                            allCorrectCaptionIds.push(row.idCaption);
                         });
-                        // Estraggo il campo text con una query sql per costruire l'oggetto caption
-                        const sql = `SELECT * FROM captions WHERE id IN (${captions.join(',')})`;
 
-                            dbMeme.all(sql, (err, rows) => {
-                                if (err) {
-                                    reject(err);
-                                } else {
-                                    rows.forEach(row => {
-                                        const caption = new Caption(row.id, row.text);
-                                        console.log("caption: ", caption); 
-                                        captionsComplete.push(caption);
-                                    });
-                                    resolve(captionsComplete);
-                                }
-                            });
+                        // Estraggo 5 caption casuali non associate al meme
+                        const sqlIncorrect = `SELECT * FROM captions WHERE id NOT IN (${allCorrectCaptionIds.join(',')}) ORDER BY RANDOM() LIMIT 5`;
+                        dbMeme.all(sqlIncorrect, (err, rows) => {
+                            if (err) {
+                                reject(err);
+                            } else {
+                                rows.forEach(row => {
+                                    finalCaptions.push(new Caption(row.id, row.text));
+                                });
+
+                                // Estraggo il campo text per le 2 caption corrette
+                                const sqlCaptions = `SELECT * FROM captions WHERE id IN (${correctCaptions.join(',')})`;
+                                dbMeme.all(sqlCaptions, (err, rows) => {
+                                    if (err) {
+                                        reject(err);
+                                    } else {
+                                        rows.forEach(row => {
+                                            finalCaptions.push(new Caption(row.id, row.text));
+                                        });
+                                        resolve(finalCaptions);
+                                    }
+                                });
+                            }
+                        });
                     }
                 });
             }
         });
     });
-}
+};
+
+
