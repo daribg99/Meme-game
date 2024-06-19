@@ -10,16 +10,18 @@ function TableCaptions(props) {
     const handleClose = () => setShow(false);
     const handleShow = () => setShow(true);
     const [modalShow, setModalShow] = useState(false);
-    const [round, setRound] = useState(0);
+    const [round, setRound] = useState(1);
     const [timeLeft, setTimeLeft] = useState(30);
     const [isTimerActive, setIsTimerActive] = useState(true);
     const [points, setPoints] = useState(0);
     const [captionSelected, setCaptionSelected] = useState([]);
 
+
     useEffect(() => {
         if (!isTimerActive) return;
         if (timeLeft === 0) {
             setModalBody("Time's up! You didn't choose a caption in time. 0 points");
+            // setSelectedCaption(caption); // TODO imposta una caption
             setModalShow(true);
             return;
         }
@@ -30,57 +32,47 @@ function TableCaptions(props) {
     }, [timeLeft, isTimerActive]);
 
     const handleButtonClick = async (meme, caption) => {
-        setIsTimerActive(false);
+        setIsTimerActive(false); // disable timer
         try {
-            const isAssociated = await API.isCaptionAssociatedToMeme(meme.id, caption.id);
-            if (isAssociated) { // se la risposta è corretta
-                if(props.loggedIn){
-                    setPoints(prevPoints => prevPoints + 5);
-                    setCaptionSelected([...captionSelected, caption]);
-
-                }else{
+            const isAssociated = await API.isCaptionAssociatedToMeme(meme.id, caption.id); // check if caption is associated to meme
+            if (isAssociated) { // if right caption
+                if (props.loggedIn) { // if user is logged in
+                    setPoints(prevPoints => prevPoints + 5); // add 5 points to the total
+                    //setCaptionSelected([...captionSelected, caption]); // TODO
                     setModalBody("Good job! It's correct! You got 5 points!");
-
+                } else {
+                    setModalBody("Good job! It's correct! You got 5 points!");
                 }
-           } else { // se la risposta non è corretta
-            if(props.loggedIn){
-
-            }else{
+            } else { // se la risposta non è corretta       
                 const correctCaption = await API.getCaptionByIdMeme(meme.id); // qua ho tutte le captions corrette
                 // le captions corrette sono 2 tra quelle giuste totali
                 const idCaptionGameRound = props.captions.map(c => c.id);
                 const correctCaptionsFiltered = correctCaption.filter(caption => idCaptionGameRound.includes(caption.id));
                 setModalBody("Not so good...incorrect caption. 0 points. The right caption was: " + correctCaptionsFiltered.map(c => c.text).join(" "));
             }
-            }
             setSelectedCaption(caption); // Imposta la caption selezionata
         } catch (error) {
             setModalBody("Error during fetch of captions");
             console.error("Error during fetch of captions", error);
         }
+        await API.restoreAllMemes(); // restore all memes
 
-        if ((props.loggedIn && round === 2) || !props.loggedIn) {
-            setModalShow(true); // mostra il modale solo se sei all'ultimo round oppure se non sei loggato
-            setRound(0); // resetto il round
-            setPoints(0); // resetto i punti
-            await API.restoreAllMemes(); // ripristina tutti i meme
-        } else {
-            setRound(round + 1); // incrementa il round
-            props.setShouldRefresh(prev => !prev); // Cambia lo stato per attivare il useEffect nel componente genitore
-            setTimeLeft(30); // Resetta il timer
-            setSelectedCaption(null); // Resetta la caption selezionata
-            setIsTimerActive(true); // Riattiva il timer
-        }
+
+        setModalShow(true); // show modal
     };
 
     return (
-        <>  
+        <>
             <MyVerticallyCenteredModal
+                loggedIn={props.loggedIn}
+                round={round}
                 setIsTimerActive={setIsTimerActive}
                 setTimeLeft={setTimeLeft}
                 setSelectedCaption={setSelectedCaption}
                 setShouldRefresh={props.setShouldRefresh}
                 show={modalShow}
+                setPoints={setPoints}
+                setRound={setRound}
                 onHide={() => setModalShow(false)}
                 modalBody={modalBody} // Passa modalBody come prop
                 points={points} // Passa i punti come prop
@@ -106,6 +98,18 @@ function TableCaptions(props) {
 
 function MyVerticallyCenteredModal(props) {
     const handlePlayAnotherGame = () => {
+        console.log("Round: " + props.round);
+        if (props.loggedIn) {
+            if (props.round === 3) { // Se il round è 3 (ultimo round)
+                props.setPoints(0); // Resetta i punti
+                props.setRound(1); // Resetta il round
+            } else {
+                props.setRound(prev => prev + 1); // Incrementa il round
+            }
+        } else {
+            props.setRound(1);
+            props.setPoints(0);
+        }
         props.setShouldRefresh(prev => !prev); // Cambia lo stato per attivare il useEffect nel componente genitore
         props.setTimeLeft(30); // Resetta il timer
         props.setSelectedCaption(null); // Resetta la caption selezionata
@@ -127,10 +131,12 @@ function MyVerticallyCenteredModal(props) {
             </Modal.Header>
             <Modal.Body>
                 <h4>{props.modalBody}</h4> {/* Visualizza il testo del modale in base a modalBody */}
-               {props.loggedIn && <h5>Current Points: {props.points}</h5>} {/* Visualizza i punti attuali */}
+                {props.loggedIn && <h5>Current Points: {props.points}</h5>} {/* Visualizza i punti attuali */}
             </Modal.Body>
             <Modal.Footer>
-                <Button onClick={handlePlayAnotherGame}>Play Another Game</Button>
+                {(props.loggedIn && props.round !== 3) ? (<Button onClick={handlePlayAnotherGame}>Next Round</Button>) :
+                    (<Button onClick={handlePlayAnotherGame}>Play Another Game</Button>)}
+
                 <Button onClick={props.onHide}>Close</Button>
             </Modal.Footer>
         </Modal>

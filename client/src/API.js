@@ -79,7 +79,11 @@ async function restoreAllMemes(){
     }).then(handleInvalidResponse);
 }
 
+async function registerRound(){
+    return await fetch(SERVER_URL + '/history',requestOptions).then(handleInvalidResponse);
+}
+
 function mapApiCaptionsToCaptions(apiCaptions){
     return apiCaptions.map(caption => new Caption(caption.id,caption.text));
 }
-export default { logIn, getUserInfo, logOut, getRandomMeme, getSevenCaptions, isCaptionAssociatedToMeme,getCaptionByIdMeme, restoreAllMemes};
+export default { logIn, getUserInfo, logOut, getRandomMeme, getSevenCaptions, isCaptionAssociatedToMeme,getCaptionByIdMeme, restoreAllMemes, registerRound };

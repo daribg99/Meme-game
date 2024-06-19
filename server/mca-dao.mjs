@@ -172,17 +172,39 @@ export const getCaptionByIdMeme = (idMeme) => {
     });
 }
 
+
+
 export const registerRound = (roundId, username, score, meme, answerCaption) => {
     return new Promise((resolve, reject) => {
-        const sql = 'INSERT INTO HISTORY (roundId, username, date, score, meme, answer) VALUES (?,?,?,?,?,?)';
-        dbMeme.run(sql, [roundId, username, dayjs().format("YYYY-MM-DD"), score, meme, answerCaption], (err) => {
+        // Trova l'ultimo gameId del giocatore
+        const findLastGameSql = 'SELECT MAX(gameId) as maxGameId FROM HISTORY WHERE username = ?';
+        
+        dbMeme.get(findLastGameSql, [username], (err, row) => {
             if (err) {
-                resolve({ error: err.message }); // Risolvi con un oggetto che contiene l'errore
+                reject({ error: err.message });
             } else {
-                resolve({ success: true }); // Risolvi con un oggetto che indica successo
+                if (row != null) { // there are games
+                    const gameId = roundId ===1 ? (row.maxGameId+1) : (row.maxGameId );
+                    const insertSql = 'INSERT INTO HISTORY (gameId, roundId, username, date, score, meme, answer) VALUES (?, ?, ?, ?, ?, ?, ?)';
+                    dbMeme.run(insertSql, [gameId, roundId, username, dayjs().format("YYYY-MM-DD"), score, meme, answerCaption], (err) => {
+                        if (err) {
+                            resolve({ error: err.message });
+                        } else {
+                            resolve({ success: true });
+                        }
+                    });
+                } else {
+                    const insertSql = 'INSERT INTO HISTORY (gameId, roundId, username, date, score, meme, answer) VALUES (?, ?, ?, ?, ?, ?, ?)';
+                    dbMeme.run(insertSql, [1, roundId, username, dayjs().format("YYYY-MM-DD"), score, meme, answerCaption], (err) => {
+                        if (err) {
+                            resolve({ error: err.message });
+                        } else {
+                            resolve({ success: true });
+                        }
+                    });
+                }
             }
         });
     });
 };
-
 

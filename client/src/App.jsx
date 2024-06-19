@@ -12,7 +12,7 @@ import { Header } from './components/Header.jsx';
 import API from './API.js';
 
 function App() {
-  const [loggedIn, setLoggedIn] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(true);
   const [user, setUser] = useState('');
   const [message, setMessage] = useState({ msg: '', type: '' });
 
