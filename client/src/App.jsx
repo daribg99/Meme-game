@@ -92,8 +92,8 @@ function App() {
     
     <Routes>
       <Route path='/' loggedIn={loggedIn} element={<LoginForm />} />
-      <Route path='/menu/'  element={<Menu/>}/>
-      <Route path='/menu/game'  element={<Game setShouldRefresh={setShouldRefresh} meme={meme} captions={captions} />} /> {/* Utilizza Outlet per inserire Header e Game insieme */}
+      <Route path='/menu/'  element={<Menu loggedIn={loggedIn} />}/>
+      <Route path='/menu/game'  element={<Game loggedIn={loggedIn} setShouldRefresh={setShouldRefresh} meme={meme} captions={captions} />} /> {/* Utilizza Outlet per inserire Header e Game insieme */}
       <Route path='*' element={<NotFound />} />
     </Routes>
     </>

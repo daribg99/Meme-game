@@ -1,6 +1,6 @@
 import { Meme, Caption, Association } from './MCAModels.mjs';
 import {dbMeme} from './db.mjs';
-
+import dayjs from 'dayjs';
 
 // Funzione per ottenere 7 meme casuali e non ancora usati
 export const getRandomMeme = () => {
@@ -137,6 +137,49 @@ export const getSevenCaptions = (idMeme) => {
                         });
                     }
                 });
+            }
+        });
+    });
+};
+
+// Funzione per ottenere tutte le caption associate a un meme
+export const getCaptionByIdMeme = (idMeme) => {
+    return new Promise((resolve, reject) => {
+        // ottengo gli ID delle captions associate al meme
+        const sql = 'SELECT * FROM associations WHERE IdMeme = ?';
+        dbMeme.all(sql, [idMeme], (err, associationRows) => {
+            if (err) {
+                reject(err);
+            } else {
+                // recupero le captions complete
+                const captions = [];
+                const idCaptions = associationRows.map(row => row.idCaption); // Extracting ids from associationRows
+                const placeholders = idCaptions.map(() => '?').join(','); // Creating placeholders for SQL IN clause
+                console.log("idCaptions: " + idMeme);
+                const captionSql = `SELECT * FROM captions WHERE id IN (${placeholders})`;
+                dbMeme.all(captionSql, idCaptions, (err, captionRows) => { // Executing the second query
+                    if (err) {
+                        reject(err);
+                    } else {
+                        captionRows.forEach(row => {
+                            captions.push(new Caption(row.id, row.text));
+                        });
+                        resolve(captions);
+                    }
+                });
+            }
+        });
+    });
+}
+
+export const registerRound = (roundId, username, score, meme, answerCaption) => {
+    return new Promise((resolve, reject) => {
+        const sql = 'INSERT INTO HISTORY (roundId, username, date, score, meme, answer) VALUES (?,?,?,?,?,?)';
+        dbMeme.run(sql, [roundId, username, dayjs().format("YYYY-MM-DD"), score, meme, answerCaption], (err) => {
+            if (err) {
+                resolve({ error: err.message }); // Risolvi con un oggetto che contiene l'errore
+            } else {
+                resolve({ success: true }); // Risolvi con un oggetto che indica successo
             }
         });
     });

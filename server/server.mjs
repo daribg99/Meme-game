@@ -8,7 +8,7 @@ import LocalStrategy from 'passport-local';
 import session from 'express-session';
 import { fileURLToPath } from 'url';
 
-import { getRandomMeme, getSevenCaptions, restoreAllMemes, isCaptionAssociatedToMeme } from './mca-dao.mjs';
+import { getRandomMeme, getSevenCaptions, restoreAllMemes, isCaptionAssociatedToMeme,getCaptionByIdMeme,registerRound } from './mca-dao.mjs';
 
 const app = express();
 const port = 3001;
@@ -142,6 +142,30 @@ app.put('/api/memes', (request, response) => {
     restoreAllMemes()
         .then(() => response.json())
         .catch(() => response.status(500).end());
+});
+
+// Route to get all caption for a meme
+app.get('/api/memes/:id/captions', async (request, response) => {
+    try{
+        const captions = await getCaptionByIdMeme(request.params.id);
+        if(captions.error){
+            response.status(404).json(captions);
+        } else {
+            response.json(captions);
+        }
+    } catch (err) {
+        response.status(500).end();
+    }
+});
+// route for register a round
+app.post('/api/history', async (req, res) => {
+    const { roundId, username, score, meme, answerCaption } = req.body;
+    const result = await registerRound(roundId, username, score, meme, answerCaption);
+    if (result.error) {
+        res.status(404).json(result); // Rispondi con il messaggio di errore
+    } else {
+        res.json(result); // Rispondi con l'oggetto di successo
+    }
 });
 
 app.use('/public/images', express.static(path.join(__dirname, 'public/images')));

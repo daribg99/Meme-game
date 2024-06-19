@@ -16,7 +16,10 @@ export function Header(props){
             <h1 className="text-white">What do you Meme?</h1>
           </Col>
           <Col xs={4} md={2} className="text-end">
-            <Button>Login</Button>
+            {props.loggedIn ? <LogoutButton /> : <LoginButton />}
+          </Col>
+          <Col>
+          {props.loggedIn && <Button className="button">History</Button>}
           </Col>
         </Row>
       </Container>

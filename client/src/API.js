@@ -65,7 +65,21 @@ async function isCaptionAssociatedToMeme(memeId, captionId){
     return result;
 }
 
+async function getCaptionByIdMeme(memeid){
+    const result = await fetch(SERVER_URL + '/memes/' + memeid + '/captions', { credentials: 'include' })
+    .then(handleInvalidResponse)
+    .then(response => response.json())
+    .then(mapApiCaptionsToCaptions);
+    return result;
+}
+async function restoreAllMemes(){
+    return await fetch(SERVER_URL + '/memes', {
+        method: 'PUT',
+        credentials: 'include'
+    }).then(handleInvalidResponse);
+}
+
 function mapApiCaptionsToCaptions(apiCaptions){
     return apiCaptions.map(caption => new Caption(caption.id,caption.text));
 }
-export default { logIn, getUserInfo, logOut, getRandomMeme, getSevenCaptions, isCaptionAssociatedToMeme};
+export default { logIn, getUserInfo, logOut, getRandomMeme, getSevenCaptions, isCaptionAssociatedToMeme,getCaptionByIdMeme, restoreAllMemes};
