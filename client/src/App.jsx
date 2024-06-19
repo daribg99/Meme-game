@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './App.css'
-
+import { Menu } from './components/Menu.jsx';
 import { LoginForm } from './components/AuthComponents.jsx';
 import { NotFound } from './components/NotFoundComponent.jsx';
 import {  Routes, Route } from 'react-router-dom';
@@ -18,11 +18,9 @@ function App() {
 
   const [count, setCount] = useState(0)
 
-  
-  const [shouldRefresh,setShouldRefresh] = useState(true);
-
   const [meme,setMeme] = useState(null);
   const [captions,setCaptions] = useState([]);
+  const [shouldRefresh, setShouldRefresh] = useState(true);
 
   useEffect(() => {
     const fetchMemeAndCaptions = async () => {
@@ -37,7 +35,7 @@ function App() {
         }
     };
     fetchMemeAndCaptions();
-}, []);
+}, [shouldRefresh]);
 
 
 
@@ -94,7 +92,8 @@ function App() {
     
     <Routes>
       <Route path='/' loggedIn={loggedIn} element={<LoginForm />} />
-      <Route path='/memes/'  element={<Game meme={meme} captions={captions} />} /> {/* Utilizza Outlet per inserire Header e Game insieme */}
+      <Route path='/menu/'  element={<Menu/>}/>
+      <Route path='/menu/game'  element={<Game setShouldRefresh={setShouldRefresh} meme={meme} captions={captions} />} /> {/* Utilizza Outlet per inserire Header e Game insieme */}
       <Route path='*' element={<NotFound />} />
     </Routes>
     </>

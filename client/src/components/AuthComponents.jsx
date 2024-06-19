@@ -16,7 +16,7 @@ function LoginForm(props) {
 
     const handleSubmit = (event) => {
         event.preventDefault(); // Previeni il comportamento predefinito del form
-        navigate('/memes'); // Reindirizza alla route /play
+        navigate('/menu'); // Reindirizza alla route /play
     };
 
     return (
