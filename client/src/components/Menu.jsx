@@ -12,7 +12,7 @@ export function Menu(props){
         <>
         <h1>Welcome to What do you meme</h1>
         <Button onClick={handleClick}>Play a game</Button>
-        {props.loggedIn && <Button>History</Button>}
+        {props.loggedIn && <Button onClick={()=>navigate('/menu/history')}>History</Button>}
         {props.loggedIn ? <LogoutButton logout={props.logout}/> : <LoginButton />}
         </>
     )

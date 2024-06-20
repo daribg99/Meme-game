@@ -9,6 +9,7 @@ import session from 'express-session';
 import { fileURLToPath } from 'url';
 
 import { getRandomMeme, getSevenCaptions, restoreAllMemes, isCaptionAssociatedToMeme,getCaptionByIdMeme,registerRound } from './mca-dao.mjs';
+import { check } from 'express-validator';
 
 const userDao = new UserDao();
 
@@ -141,7 +142,8 @@ app.get('/api/memes', (request, response) => {
 });
 
 // Route to get 7 captions for a meme
-app.get('/api/captions/meme/:id',  async (req,res) =>{
+app.get('/api/captions/meme/:id', 
+    async (req,res) =>{
         try{
             const captions = await getSevenCaptions(req.params.id);
             if(captions.error){
@@ -155,7 +157,8 @@ app.get('/api/captions/meme/:id',  async (req,res) =>{
 });
 
 // Route for checking if caption is correct
-app.get('/api/memes/:memeId/captions/:captionId', async (req, res) => {
+app.get('/api/memes/:memeId/captions/:captionId', 
+    async (req, res) => {
     try{
         const response = await isCaptionAssociatedToMeme(req.params.memeId, req.params.captionId);
         if(response.error){
@@ -176,7 +179,8 @@ app.put('/api/memes', (request, response) => {
 });
 
 // Route to get all caption for a meme
-app.get('/api/memes/:id/captions', async (request, response) => {
+app.get('/api/memes/:id/captions', 
+    async (request, response) => {
     try{
         const captions = await getCaptionByIdMeme(request.params.id);
         if(captions.error){
@@ -189,7 +193,16 @@ app.get('/api/memes/:id/captions', async (request, response) => {
     }
 });
 // route for register a round
-app.post('/api/history', async (req, res) => {
+app.post('/api/history', 
+    isLoggedIn,
+    /*
+    check('roundId').isInt({min: 1, max: 3}),
+    check('username').isString().notEmpty(),
+    check('date').isString().notEmpty(),
+    check('score').isInt({min: 0}),
+    check('meme').isString().notEmpty,
+    */
+    async (req, res) => {
     const { roundId, username, date, score, meme } = req.body;
     const result = await registerRound(roundId, username, date,score, meme );
     if (result.error) {

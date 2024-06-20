@@ -33,7 +33,6 @@ function TableCaptions(props) {
 
     const handleButtonClick = async (meme, caption) => {
         setIsTimerActive(false); // disable timer
-        console.log("Il meme è:" + meme.image);
         try {
             const isAssociated = await API.isCaptionAssociatedToMeme(meme.id, caption.id); // check if caption is associated to meme
             const pointsToAdd = isAssociated ? 5 : 0;
@@ -43,7 +42,8 @@ function TableCaptions(props) {
                 username: "dario",
                 date: dayjs().format('YYYY-MM-DD'),
                 points: pointsToAdd,
-                meme: meme
+                meme: meme,
+                text: caption.text // aggiunta
             };
 
             const updatedHistory = [...historyRound, roundSave];
@@ -75,7 +75,6 @@ function TableCaptions(props) {
     const registerRounds = async (rounds) => {
         for (let i = 0; i < rounds.length; i++) {
             const round = rounds[i];
-            console.log("Round: " + i);
             await API.registerRound(round.roundId, round.username, round.date, round.points, round.meme);
         }
     };
@@ -83,6 +82,8 @@ function TableCaptions(props) {
     return (
         <>
             <MyVerticallyCenteredModal
+                setHistoryRound={setHistoryRound}
+                historyRound={historyRound}
                 loggedIn={props.loggedIn}
                 round={round}
                 setIsTimerActive={setIsTimerActive}
@@ -118,8 +119,8 @@ function TableCaptions(props) {
 
 function MyVerticallyCenteredModal(props) {
     const navigate=useNavigate();
+    const filteredRounds = props.historyRound.filter(round => round.points === 5);
     const handlePlayAnotherGame = async () => {
-        console.log("Round: " + props.round);
         if (props.loggedIn) {
             if (props.round === 3) { // Se il round è 3 (ultimo round)
                 props.setPoints(0); // Resetta i punti
@@ -157,12 +158,15 @@ function MyVerticallyCenteredModal(props) {
             <Modal.Body>
                 <h4>{props.modalBody}</h4> {/* Visualizza il testo del modale in base a modalBody */}
                 {props.loggedIn && <h5>Current Points: {props.points}</h5>} {/* Visualizza i punti attuali */}
+                {props.loggedIn && props.round === 3 // TOTO
+                    
+                }
             </Modal.Body>
             <Modal.Footer>
-                {(props.loggedIn && props.round !== 3) ? (<Button onClick={handlePlayAnotherGame}>Next Round</Button>) :
+                {(props.loggedIn && props.round !== 3) ? (<Button onClick={handlePlayAnotherGame}>Next Round</Button>) :   
                     (<Button onClick={handlePlayAnotherGame}>Play Another Game</Button>)}
 
-                <Button onClick={()=>navigate('/menu')}>Close</Button>
+                <Button onClick={()=>navigate('/menu')}>Back to menu</Button>
             </Modal.Footer>
         </Modal>
     );
@@ -178,7 +182,7 @@ export function Game(props) {
                 alt="Meme"
                 onError={(e) => console.error('Image not found:', props.meme.image, e)}
             />
-            <TableCaptions loggedIn={props.loggedIn} setShouldRefresh={props.setShouldRefresh} meme={props.meme} captions={props.captions} />
+            <TableCaptions user={props.user} loggedIn={props.loggedIn} setShouldRefresh={props.setShouldRefresh} meme={props.meme} captions={props.captions} />
         </>
     );
 }

@@ -44,7 +44,6 @@ async function getRandomMeme(){
     const meme = await fetch(SERVER_URL + '/memes', {
         credentials: 'include'
     }).then(response => response.json()).then(data => new Meme(data.id,data.image,data.used));
-    console.log("Il meme il getRandonMeme lato client è: "+ meme.id + " " + meme.image + " " + meme.used);
     return meme;
 }
     
@@ -61,7 +60,6 @@ async function isCaptionAssociatedToMeme(memeId, captionId){
     const result = await fetch(SERVER_URL + '/memes/' + memeId + '/captions/' + captionId, { credentials: 'include' })
     .then(handleInvalidResponse)
     .then(response => response.json())
-    console.log("Il risultato è: " + result);
     return result;
 }
 
@@ -95,15 +93,12 @@ async function registerRound(roundId, username, date, score, meme) {
         headers: {
             'Content-Type': 'application/json'
         },
-        body: JSON.stringify(requestBody)
+        body: JSON.stringify(requestBody),
+        credentials: 'include'
     };
-    console.log("parametri sono: " + roundId + " " + username + " " + date + " " + score + " " + meme.image);
-
     // Esegui la richiesta e gestisci la risposta
     try {
-        console.log("sto per fare la richiesta");
         const response = await fetch(SERVER_URL + '/history', requestOptions);
-        console.log("Richiesta fatta");
         return handleInvalidResponse(response);
     } catch (error) {
         console.error('Errore nella richiesta:', error);

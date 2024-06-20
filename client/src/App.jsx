@@ -7,6 +7,7 @@ import { LoginForm } from './components/AuthComponents.jsx';
 import { NotFound } from './components/NotFoundComponent.jsx';
 import {  Routes, Route } from 'react-router-dom';
 import { Game } from './components/PageLayoutComponent.jsx';
+import { History } from './components/History.jsx';
 import { Outlet } from 'react-router-dom';
 import { Header } from './components/Header.jsx';
 import API from './API.js';
@@ -95,7 +96,7 @@ const handleLogout = async () => {
          </>
     )
      */
-   console.log("App: loggedIn: " + loggedIn); 
+   
 
   return (
    <>
@@ -104,6 +105,7 @@ const handleLogout = async () => {
       <Route path='/'  element={<LoginForm login={handleLogin} user={user}/>} />
       <Route path='/menu/'  element={<Menu logout={handleLogout} user={user} loggedIn={loggedIn} />}/>
       <Route path='/menu/game'  element={<Game loggedIn={loggedIn} setShouldRefresh={setShouldRefresh} meme={meme} captions={captions} />} /> {/* Utilizza Outlet per inserire Header e Game insieme */}
+      <Route path='/menu/history'  element={<History user = {user} login={handleLogin} logout={handleLogout} />}/>
       <Route path='*' element={<NotFound />} />
     </Routes>
     </>
