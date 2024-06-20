@@ -3,6 +3,7 @@ import { Modal, Button, Form, Image, Row } from 'react-bootstrap';
 import API from '../API.js';
 import { useEffect, useState } from "react";
 import dayjs from 'dayjs';
+import { useNavigate } from 'react-router-dom';
 
 function TableCaptions(props) {
     const [show, setShow] = useState(false);
@@ -116,6 +117,7 @@ function TableCaptions(props) {
 }
 
 function MyVerticallyCenteredModal(props) {
+    const navigate=useNavigate();
     const handlePlayAnotherGame = async () => {
         console.log("Round: " + props.round);
         if (props.loggedIn) {
@@ -160,7 +162,7 @@ function MyVerticallyCenteredModal(props) {
                 {(props.loggedIn && props.round !== 3) ? (<Button onClick={handlePlayAnotherGame}>Next Round</Button>) :
                     (<Button onClick={handlePlayAnotherGame}>Play Another Game</Button>)}
 
-                <Button onClick={props.onHide}>Close</Button>
+                <Button onClick={()=>navigate('/menu')}>Close</Button>
             </Modal.Footer>
         </Modal>
     );

@@ -12,10 +12,11 @@ import { Header } from './components/Header.jsx';
 import API from './API.js';
 
 function App() {
-  const [loggedIn, setLoggedIn] = useState(true);
-  const [user, setUser] = useState('');
-  const [message, setMessage] = useState({ msg: '', type: '' });
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [user, setUser] = useState(null);
+const [feedback, setFeedback] = useState('');
 
+  const [message, setMessage] = useState({ msg: '', type: '' });
   const [count, setCount] = useState(0)
 
   const [meme,setMeme] = useState(null);
@@ -37,28 +38,37 @@ function App() {
     fetchMemeAndCaptions();
 }, [shouldRefresh]);
 
-
-
-  /*
-  useEffect(() => {
-    const checkAuth = async () => {
-      const user = await API.getUserInfo(); // we have the user info here
+useEffect(() => {
+  // Checking if the user is already logged-in
+  // This useEffect is called only the first time the component is mounted (i.e., when the page is (re)loaded.)
+  API.getUserInfo()
+    .then(user => {
       setLoggedIn(true);
-      setUser(user);
-    };
-    checkAuth();
-  }, []);
+      setUser(user);  // here you have the user info, if already logged in
+    })
+    .catch(e => {
+      if (e.message === "Unauthorized") {
+        setLoggedIn(false);
+        setUser(null);
+      } else {
+        if (loggedIn) { // printing error only if the state is inconsistent (i.e., the app was configured to be logged-in)
+          setFeedbackFromError(e);
+        }
+      }
+    });
+    console.log("Utente loggato: " + user);
+}, []);
 
-  const handleLogin = async (credentials) => {
-    try {
-      const user = await API.logIn(credentials);
-      setLoggedIn(true);
-      setUser(user);
-    } catch (err) {
-      setMessage({ msg: err, type: 'danger' });
-    }
-  }
-  */
+const handleLogin = async (credentials) => {
+  const user = await API.logIn(credentials);
+  setUser(user); setLoggedIn(true);
+  setFeedback("Welcome, "+user.name);
+};
+const handleLogout = async () => {
+  await API.logOut();
+  // clean up everything
+  setLoggedIn(false); setUser(null);
+};
   /*
      return (
          <>
@@ -85,14 +95,14 @@ function App() {
          </>
     )
      */
-    
+   console.log("App: loggedIn: " + loggedIn); 
 
   return (
    <>
     
     <Routes>
-      <Route path='/' loggedIn={loggedIn} element={<LoginForm />} />
-      <Route path='/menu/'  element={<Menu loggedIn={loggedIn} />}/>
+      <Route path='/'  element={<LoginForm login={handleLogin} user={user}/>} />
+      <Route path='/menu/'  element={<Menu logout={handleLogout} user={user} loggedIn={loggedIn} />}/>
       <Route path='/menu/game'  element={<Game loggedIn={loggedIn} setShouldRefresh={setShouldRefresh} meme={meme} captions={captions} />} /> {/* Utilizza Outlet per inserire Header e Game insieme */}
       <Route path='*' element={<NotFound />} />
     </Routes>

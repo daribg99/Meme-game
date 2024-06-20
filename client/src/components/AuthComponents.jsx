@@ -1,77 +1,100 @@
-import { useState } from "react";
-import React from 'react';
+
+
+import { useState } from 'react';
+import { Alert, Button, Col, Container, Form, Row } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
-import '../App.css';
-import {
-    MDBBtn,
-    MDBContainer,
-    MDBRow,
-    MDBCol,
-    MDBInput
-} from 'mdb-react-ui-kit';
-import { Button } from 'react-bootstrap';
+import PropTypes from "prop-types";
 
 function LoginForm(props) {
-    const navigate = useNavigate(); // Inizializza l'hook useNavigate
+    console.log("LoginForm status: " + props.loggedIn);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const navigate = useNavigate();
 
-    const handleSubmit = (event) => {
-        event.preventDefault(); // Previeni il comportamento predefinito del form
-        navigate('/menu'); // Reindirizza alla route /play
-    };
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const credentials = { username, password };
 
-    return (
-        <MDBContainer className="loginForm">
-            <MDBRow>
-                <MDBCol col='6' className="mb-5">
-                    <div className="d-flex flex-column ms-5">
-                        <div className="text-center">
-                            <img src="https://mdbcdn.b-cdn.net/img/Photos/new-templates/bootstrap-login-form/lotus.webp"
-                                style={{ width: '190px' }} alt="logo" />
-                            <h1 className="mt-1 mb-5 pb-1">Welcome to What do You Meme!</h1>
-                        </div>
-                        <p>Please login to your account</p>
-                        <form onSubmit={handleSubmit}>
-                            <MDBInput wrapperClass='mb-4' label='Username' id='form1' type='email' />
-                            <MDBInput wrapperClass='mb-4' label='Password' id='form2' type='password' />
-                            
-                            {/* Spazio visivo tra il form e il pulsante */}
-                            <div style={{ height: '10px' }}></div>
-                            
-                            <div className="text-center pt-1 mb-6 pb-1">
-                                <MDBBtn type="submit" className="mb-4 w-100 gradient-custom-2" style={{
-                                    padding: '5px 10px',  // Regola il padding per rendere il pulsante più piccolo
-                                    border: '1px solid #000',  // Regola lo spessore della cornice
-                                    borderRadius: '5px',  // Regola gli angoli arrotondati, se necessario
-                                    fontSize: '14px'  // Regola la dimensione del font, se necessario
-                                }}>Sign in</MDBBtn>
-                            </div>
-                        </form>
-                        
-                        {/* Spazio visivo tra il pulsante e il link */}
-                        <div style={{ height: '20px' }}></div>
-                        
-                        <div className="d-flex flex-row align-items-center justify-content-center pb-4 mb-4">
-                            <MDBBtn outline className='mx-2 mb-0' color='danger' onClick={handleSubmit}>
-                                Do not have an account? Play without login!
-                            </MDBBtn>
-                        </div>
-                    </div>
-                </MDBCol>
-            </MDBRow>
-        </MDBContainer>
-    );
+    props.login(credentials)
+      .then(() => navigate("/menu"))
+      .catch((err) => {
+        if (err.message === "Unauthorized")
+          setErrorMessage("Invalid username and/or password");
+        else
+          setErrorMessage(err.message);
+        setShow(true);
+      });
+  };
+
+  return (
+    <>
+    <Container className='loginForm'>
+   <Row> <h1>Welcome to What do you Meme</h1></Row>
+    <Row className="mt-5 justify-content-center">
+      <Col md={4} className="text-center">
+        <h1 className="pb-3">Login</h1>
+        <Form onSubmit={handleSubmit}>
+          <Alert
+            dismissible
+            show={show}
+            onClose={() => setShow(false)}
+            variant="danger"
+          >
+            {errorMessage}
+          </Alert>
+          <Form.Group className="mb-3" controlId="username">
+            <Form.Label>Email</Form.Label>
+            <Form.Control
+              type="email"
+              value={username}
+              placeholder="Example: john.doe@polito.it"
+              onChange={(ev) => setUsername(ev.target.value)}
+              required
+            />
+          </Form.Group>
+          <Form.Group className="mb-3" controlId="password">
+            <Form.Label>Password</Form.Label>
+            <Form.Control
+              type="password"
+              value={password}
+              placeholder="Enter the password."
+              onChange={(ev) => setPassword(ev.target.value)}
+              required
+              minLength={6}
+            />
+          </Form.Group>
+          <Button className="mt-3" type="submit">Login</Button>
+        </Form>
+        <Button onClick={()=>navigate('/menu')}>Do you not have an account? Play without login! </Button>
+      </Col>
+    </Row>
+    </Container>
+    </>
+  )
 }
+
+LoginForm.propTypes = {
+  login: PropTypes.func,
+}
+
 function LogoutButton(props) {
-    return (
-      <Button className="button" variant="outline-light" onClick={props.logout}>Logout</Button>
-    )
-  }
+  return (
+    <Button variant="outline-light" onClick={props.logout}>Logout</Button>
+  )
+}
 
-  function LoginButton() {
-    const navigate = useNavigate();
-    return (
-      <Button className="button" variant="outline-light" onClick={()=> navigate('/')}>Login</Button>
-    )
-  }
+LogoutButton.propTypes = {
+  logout: PropTypes.func
+}
 
-export { LoginForm,LoginButton,LogoutButton };
+function LoginButton() {
+  const navigate = useNavigate();
+  return (
+    <Button variant="outline-light" onClick={() => navigate('/')}>Login</Button>
+  )
+}
+
+export { LoginForm, LogoutButton, LoginButton };
+
