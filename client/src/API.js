@@ -79,8 +79,37 @@ async function restoreAllMemes(){
     }).then(handleInvalidResponse);
 }
 
-async function registerRound(){
-    return await fetch(SERVER_URL + '/history',requestOptions).then(handleInvalidResponse);
+async function registerRound(roundId, username, date, score, meme) {
+    // Costruisci il corpo della richiesta
+    const requestBody = {
+        roundId: roundId,
+        username: username,
+        date:date,
+        score: score,
+        meme: meme.image,
+    };
+
+    // Configura le opzioni della richiesta
+    const requestOptions = {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(requestBody)
+    };
+    console.log("parametri sono: " + roundId + " " + username + " " + date + " " + score + " " + meme.image);
+
+    // Esegui la richiesta e gestisci la risposta
+    try {
+        console.log("sto per fare la richiesta");
+        const response = await fetch(SERVER_URL + '/history', requestOptions);
+        console.log("Richiesta fatta");
+        return handleInvalidResponse(response);
+    } catch (error) {
+        console.error('Errore nella richiesta:', error);
+        throw error;
+    }
+
 }
 
 function mapApiCaptionsToCaptions(apiCaptions){

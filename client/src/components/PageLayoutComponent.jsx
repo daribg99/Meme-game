@@ -2,6 +2,7 @@ import { Header } from "./Header";
 import { Modal, Button, Form, Image, Row } from 'react-bootstrap';
 import API from '../API.js';
 import { useEffect, useState } from "react";
+import dayjs from 'dayjs';
 
 function TableCaptions(props) {
     const [show, setShow] = useState(false);
@@ -14,14 +15,12 @@ function TableCaptions(props) {
     const [timeLeft, setTimeLeft] = useState(30);
     const [isTimerActive, setIsTimerActive] = useState(true);
     const [points, setPoints] = useState(0);
-    const [captionSelected, setCaptionSelected] = useState([]);
-
+    const [historyRound, setHistoryRound] = useState([]);
 
     useEffect(() => {
         if (!isTimerActive) return;
         if (timeLeft === 0) {
             setModalBody("Time's up! You didn't choose a caption in time. 0 points");
-            // setSelectedCaption(caption); // TODO imposta una caption
             setModalShow(true);
             return;
         }
@@ -33,32 +32,51 @@ function TableCaptions(props) {
 
     const handleButtonClick = async (meme, caption) => {
         setIsTimerActive(false); // disable timer
+        console.log("Il meme è:" + meme.image);
         try {
             const isAssociated = await API.isCaptionAssociatedToMeme(meme.id, caption.id); // check if caption is associated to meme
-            if (isAssociated) { // if right caption
-                if (props.loggedIn) { // if user is logged in
-                    setPoints(prevPoints => prevPoints + 5); // add 5 points to the total
-                    //setCaptionSelected([...captionSelected, caption]); // TODO
-                    setModalBody("Good job! It's correct! You got 5 points!");
-                } else {
-                    setModalBody("Good job! It's correct! You got 5 points!");
-                }
-            } else { // se la risposta non è corretta       
+            const pointsToAdd = isAssociated ? 5 : 0;
+
+            const roundSave = {
+                roundId: round,
+                username: "dario",
+                date: dayjs().format('YYYY-MM-DD'),
+                points: pointsToAdd,
+                meme: meme
+            };
+
+            const updatedHistory = [...historyRound, roundSave];
+
+            if (props.loggedIn && updatedHistory.length === 3) {
+                await registerRounds(updatedHistory);
+                setHistoryRound([]); // restore history round
+            } else {
+                setHistoryRound(updatedHistory);
+            }
+
+            setPoints(prevPoints => prevPoints + pointsToAdd);
+            setModalBody(isAssociated ? "Good job! It's correct! You got 5 points!" : "Not so good...incorrect caption. 0 points.");
+
+            if (!isAssociated) {
                 const correctCaption = await API.getCaptionByIdMeme(meme.id); // qua ho tutte le captions corrette
-                // le captions corrette sono 2 tra quelle giuste totali
                 const idCaptionGameRound = props.captions.map(c => c.id);
                 const correctCaptionsFiltered = correctCaption.filter(caption => idCaptionGameRound.includes(caption.id));
-                setModalBody("Not so good...incorrect caption. 0 points. The right caption was: " + correctCaptionsFiltered.map(c => c.text).join(" "));
+                setModalBody(`Not so good...incorrect caption. 0 points. The right caption was: ${correctCaptionsFiltered.map(c => c.text).join(" ")}`);
             }
-            setSelectedCaption(caption); // Imposta la caption selezionata
+
         } catch (error) {
             setModalBody("Error during fetch of captions");
             console.error("Error during fetch of captions", error);
         }
-        await API.restoreAllMemes(); // restore all memes
-
-
         setModalShow(true); // show modal
+    };
+
+    const registerRounds = async (rounds) => {
+        for (let i = 0; i < rounds.length; i++) {
+            const round = rounds[i];
+            console.log("Round: " + i);
+            await API.registerRound(round.roundId, round.username, round.date, round.points, round.meme);
+        }
     };
 
     return (
@@ -73,6 +91,7 @@ function TableCaptions(props) {
                 show={modalShow}
                 setPoints={setPoints}
                 setRound={setRound}
+                meme={props.meme}
                 onHide={() => setModalShow(false)}
                 modalBody={modalBody} // Passa modalBody come prop
                 points={points} // Passa i punti come prop
@@ -97,18 +116,22 @@ function TableCaptions(props) {
 }
 
 function MyVerticallyCenteredModal(props) {
-    const handlePlayAnotherGame = () => {
+    const handlePlayAnotherGame = async () => {
         console.log("Round: " + props.round);
         if (props.loggedIn) {
             if (props.round === 3) { // Se il round è 3 (ultimo round)
                 props.setPoints(0); // Resetta i punti
                 props.setRound(1); // Resetta il round
+                await API.restoreAllMemes(); // restore all memes
+
             } else {
                 props.setRound(prev => prev + 1); // Incrementa il round
             }
         } else {
             props.setRound(1);
             props.setPoints(0);
+            await API.restoreAllMemes(); // restore all memes
+
         }
         props.setShouldRefresh(prev => !prev); // Cambia lo stato per attivare il useEffect nel componente genitore
         props.setTimeLeft(30); // Resetta il timer

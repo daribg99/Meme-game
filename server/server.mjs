@@ -159,8 +159,8 @@ app.get('/api/memes/:id/captions', async (request, response) => {
 });
 // route for register a round
 app.post('/api/history', async (req, res) => {
-    const { roundId, username, score, meme, answerCaption } = req.body;
-    const result = await registerRound(roundId, username, score, meme, answerCaption);
+    const { roundId, username, date, score, meme } = req.body;
+    const result = await registerRound(roundId, username, date,score, meme );
     if (result.error) {
         res.status(404).json(result); // Rispondi con il messaggio di errore
     } else {

@@ -174,7 +174,7 @@ export const getCaptionByIdMeme = (idMeme) => {
 
 
 
-export const registerRound = (roundId, username, score, meme, answerCaption) => {
+export const registerRound = (roundId, username, date, score, meme) => {
     return new Promise((resolve, reject) => {
         // Trova l'ultimo gameId del giocatore
         const findLastGameSql = 'SELECT MAX(gameId) as maxGameId FROM HISTORY WHERE username = ?';
@@ -185,8 +185,8 @@ export const registerRound = (roundId, username, score, meme, answerCaption) => 
             } else {
                 if (row != null) { // there are games
                     const gameId = roundId ===1 ? (row.maxGameId+1) : (row.maxGameId );
-                    const insertSql = 'INSERT INTO HISTORY (gameId, roundId, username, date, score, meme, answer) VALUES (?, ?, ?, ?, ?, ?, ?)';
-                    dbMeme.run(insertSql, [gameId, roundId, username, dayjs().format("YYYY-MM-DD"), score, meme, answerCaption], (err) => {
+                    const insertSql = 'INSERT INTO HISTORY (gameId, roundId, username, date, score, meme) VALUES (?, ?, ?, ?, ?, ?)';
+                    dbMeme.run(insertSql, [gameId, roundId, username, date, score, meme ], (err) => {
                         if (err) {
                             resolve({ error: err.message });
                         } else {
@@ -194,7 +194,7 @@ export const registerRound = (roundId, username, score, meme, answerCaption) => 
                         }
                     });
                 } else {
-                    const insertSql = 'INSERT INTO HISTORY (gameId, roundId, username, date, score, meme, answer) VALUES (?, ?, ?, ?, ?, ?, ?)';
+                    const insertSql = 'INSERT INTO HISTORY (gameId, roundId, username, date, score, meme) VALUES (?, ?, ?, ?, ?, ?)';
                     dbMeme.run(insertSql, [1, roundId, username, dayjs().format("YYYY-MM-DD"), score, meme, answerCaption], (err) => {
                         if (err) {
                             resolve({ error: err.message });
