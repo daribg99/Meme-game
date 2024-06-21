@@ -52,6 +52,7 @@ function TableCaptions(props) {
 
             if (props.loggedIn && updatedHistory.length === 3) {
                 await registerRounds(updatedHistory);
+
             } else {
                 setHistoryRound(updatedHistory);
             }
@@ -119,10 +120,9 @@ function TableCaptions(props) {
 }
 
 function MyVerticallyCenteredModal(props) {
-    console.log("Utente in modale: ", props.user.id)
     const navigate = useNavigate();
     const filteredRounds = props.historyRound.filter(round => round.points === 5);
-   
+   console.log("Round con risposta corretta: ", filteredRounds);
     const handlePlayAnotherGame = async () => {
         if (props.loggedIn) {
             if (props.round === 3) { // Se il round è 3 (ultimo round)
@@ -203,7 +203,6 @@ function MyVerticallyCenteredModal(props) {
 }
 
 export function Game(props) {
-    console.log("utente: " + props.user)
     return (
         <>
             <Header loggedIn={props.loggedIn} />
