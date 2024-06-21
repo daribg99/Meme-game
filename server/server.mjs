@@ -8,7 +8,7 @@ import LocalStrategy from 'passport-local';
 import session from 'express-session';
 import { fileURLToPath } from 'url';
 
-import { getRandomMeme, getSevenCaptions, restoreAllMemes, isCaptionAssociatedToMeme,getCaptionByIdMeme,registerRound } from './mca-dao.mjs';
+import { getRandomMeme, getSevenCaptions, restoreAllMemes, isCaptionAssociatedToMeme,getCaptionByIdMeme,registerRound,getHistory } from './mca-dao.mjs';
 import { check } from 'express-validator';
 
 const userDao = new UserDao();
@@ -203,14 +203,30 @@ app.post('/api/history',
     check('meme').isString().notEmpty,
     */
     async (req, res) => {
-    const { roundId, username, date, score, meme } = req.body;
-    const result = await registerRound(roundId, username, date,score, meme );
+    const { roundId, userId, date, score, meme } = req.body;
+    const result = await registerRound(roundId, userId, date,score, meme );
     if (result.error) {
         res.status(404).json(result); // Rispondi con il messaggio di errore
     } else {
         res.json(result); // Rispondi con l'oggetto di successo
     }
 });
+// route for get player history
+app.get('/api/history/:userId',
+    async (req, res) => {
+        try{
+            const history = await getHistory(req.params.userId);
+            if(history.error){
+                res.status(404).json(history);
+            } else {
+                res.json(history);
+            }
+        } catch (err) {
+            res.status(500).end();
+        }
+    });
+
+
 
 app.use('/public/images', express.static(path.join(__dirname, 'public/images')));
 

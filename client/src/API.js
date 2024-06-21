@@ -107,7 +107,14 @@ async function registerRound(roundId, username, date, score, meme) {
 
 }
 
+async function getHistory(userId){
+    const response = await fetch(SERVER_URL + '/history/' + userId, { credentials: 'include' })
+    .then(handleInvalidResponse)
+    .then(response => response.json());
+    return response;
+}
+
 function mapApiCaptionsToCaptions(apiCaptions){
     return apiCaptions.map(caption => new Caption(caption.id,caption.text));
 }
-export default { logIn, getUserInfo, logOut, getRandomMeme, getSevenCaptions, isCaptionAssociatedToMeme,getCaptionByIdMeme, restoreAllMemes, registerRound };
+export default { logIn, getUserInfo, logOut, getRandomMeme, getSevenCaptions, isCaptionAssociatedToMeme,getCaptionByIdMeme, restoreAllMemes, registerRound,getHistory };

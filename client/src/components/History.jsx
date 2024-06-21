@@ -1,7 +1,57 @@
-export function History(props){
-    return(
+import { Tab, Table } from "react-bootstrap";
+import { useEffect, useState } from "react";
+import API from '../API.js';
+
+export function History(props) {
+    const [history, setHistory] = useState([]);
+
+    useEffect(() => {
+        async function fetchHistory() {
+            const userHistory = await API.getHistory(props.user.id);
+            setHistory(userHistory);
+        }
+        fetchHistory();
+    }, [props.user.id]);
+
+    const groupByGameId = (history) => {
+        const grouped = {};
+        history.forEach((round) => {
+            if (!grouped[round.gameId]) {
+                grouped[round.gameId] = [];
+            }
+            grouped[round.gameId].push(round);
+        });
+        return grouped;
+    };
+
+    const groupedHistory = groupByGameId(history);
+
+    return (
         <>
-        <h1>This is you game's history {props.user ? props.user.name : null}</h1>
+            <h1>This is your game's history {props.user ? props.user.name : null}</h1>
+            {Object.keys(groupedHistory).map((gameId) => (
+                <div key={gameId}>
+                    <h2>Game: {gameId}</h2>
+                    <Table striped bordered hover>
+                        <thead>
+                            <tr>
+                                <th>Round</th>
+                                <th>Date</th>
+                                <th>Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {groupedHistory[gameId].map((round, index) => (
+                                <tr key={index}>
+                                    <td>{round.roundId}</td>
+                                    <td>{round.date}</td>
+                                    <td>{round.score}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </Table>
+                </div>
+            ))}
         </>
-    )
+    );
 }

@@ -4,6 +4,7 @@ import API from '../API.js';
 import { useEffect, useState } from "react";
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
+import { Table } from 'react-bootstrap';
 
 function TableCaptions(props) {
     const [show, setShow] = useState(false);
@@ -32,6 +33,7 @@ function TableCaptions(props) {
     }, [timeLeft, isTimerActive]);
 
     const handleButtonClick = async (meme, caption) => {
+        console.log("User: ", props.user);
         setIsTimerActive(false); // disable timer
         try {
             const isAssociated = await API.isCaptionAssociatedToMeme(meme.id, caption.id); // check if caption is associated to meme
@@ -39,7 +41,7 @@ function TableCaptions(props) {
 
             const roundSave = {
                 roundId: round,
-                username: "dario",
+                username: props.user ? props.user.name : null,
                 date: dayjs().format('YYYY-MM-DD'),
                 points: pointsToAdd,
                 meme: meme,
@@ -50,7 +52,6 @@ function TableCaptions(props) {
 
             if (props.loggedIn && updatedHistory.length === 3) {
                 await registerRounds(updatedHistory);
-                setHistoryRound([]); // restore history round
             } else {
                 setHistoryRound(updatedHistory);
             }
@@ -118,30 +119,33 @@ function TableCaptions(props) {
 }
 
 function MyVerticallyCenteredModal(props) {
-    const navigate=useNavigate();
+    const navigate = useNavigate();
     const filteredRounds = props.historyRound.filter(round => round.points === 5);
+   
     const handlePlayAnotherGame = async () => {
         if (props.loggedIn) {
             if (props.round === 3) { // Se il round è 3 (ultimo round)
                 props.setPoints(0); // Resetta i punti
                 props.setRound(1); // Resetta il round
+                props.setHistoryRound([]); // Resetta la history round
                 await API.restoreAllMemes(); // restore all memes
-
             } else {
+                await API.restoreAllMemes(); // Restore all memes before updating round
                 props.setRound(prev => prev + 1); // Incrementa il round
             }
         } else {
+            await API.restoreAllMemes(); // Restore all memes before resetting round
             props.setRound(1);
             props.setPoints(0);
-            await API.restoreAllMemes(); // restore all memes
-
         }
+
         props.setShouldRefresh(prev => !prev); // Cambia lo stato per attivare il useEffect nel componente genitore
         props.setTimeLeft(30); // Resetta il timer
         props.setSelectedCaption(null); // Resetta la caption selezionata
         props.setIsTimerActive(true); // Riattiva il timer
         props.onHide();
     };
+
     return (
         <Modal
             show={props.show}
@@ -158,15 +162,17 @@ function MyVerticallyCenteredModal(props) {
             <Modal.Body>
                 <h4>{props.modalBody}</h4> {/* Visualizza il testo del modale in base a modalBody */}
                 {props.loggedIn && <h5>Current Points: {props.points}</h5>} {/* Visualizza i punti attuali */}
-                {props.loggedIn && props.round === 3 // TOTO
-                    
-                }
+                {props.loggedIn && props.round === 3 && filteredRounds.length>0 && (
+                    <h4>{filteredRounds[0].text}</h4>
+                )}
             </Modal.Body>
             <Modal.Footer>
-                {(props.loggedIn && props.round !== 3) ? (<Button onClick={handlePlayAnotherGame}>Next Round</Button>) :   
-                    (<Button onClick={handlePlayAnotherGame}>Play Another Game</Button>)}
-
-                <Button onClick={()=>navigate('/menu')}>Back to menu</Button>
+                {(props.loggedIn && props.round !== 3) ? (
+                    <Button onClick={handlePlayAnotherGame}>Next Round</Button>
+                ) : (
+                    <Button onClick={handlePlayAnotherGame}>Play Another Game</Button>
+                )}
+                <Button onClick={() => navigate('/menu')}>Back to menu</Button>
             </Modal.Footer>
         </Modal>
     );
