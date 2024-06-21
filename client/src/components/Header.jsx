@@ -2,12 +2,10 @@ import { Button, Col, Container, Row } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import '../App.css'
 import { LogoutButton, LoginButton } from './AuthComponents';
-import { Navbar, Nav } from 'react-bootstrap';
-
   
 
 export function Header(props){
-    
+    const navigate=useNavigate();
   return (
     <header className="header py-1 py-md-3 border-bottom bg-primary">
       <Container fluid className="gap-3 align-items-center">
@@ -19,7 +17,10 @@ export function Header(props){
             {props.loggedIn ? <LogoutButton /> : <LoginButton />}
           </Col>
           <Col>
-          {props.loggedIn && <Button className="button">History</Button>}
+          {props.loggedIn && <Button >History</Button>}
+          </Col>
+          <Col>
+          {props.loggedIn && <Button onClick={()=>navigate('/menu')}>Menu</Button>}
           </Col>
         </Row>
       </Container>

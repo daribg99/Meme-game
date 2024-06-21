@@ -7,7 +7,6 @@ export function Menu(props){
     function handleClick(){
         navigate('/menu/game');
     }
-    console.log("Stato dell'utente"+ props.loggedIn);
     return(
         <>
         <h1>Welcome to What do you meme</h1>

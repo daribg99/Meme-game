@@ -6,7 +6,6 @@ import { useNavigate } from 'react-router-dom';
 import PropTypes from "prop-types";
 
 function LoginForm(props) {
-    console.log("LoginForm status: " + props.loggedIn);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);

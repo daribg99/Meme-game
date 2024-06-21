@@ -19,6 +19,7 @@ function TableCaptions(props) {
     const [points, setPoints] = useState(0);
     const [historyRound, setHistoryRound] = useState([]);
 
+    console.log("Utente in TableCaptions: ", props.user)
     useEffect(() => {
         if (!isTimerActive) return;
         if (timeLeft === 0) {
@@ -33,7 +34,6 @@ function TableCaptions(props) {
     }, [timeLeft, isTimerActive]);
 
     const handleButtonClick = async (meme, caption) => {
-        console.log("User: ", props.user);
         setIsTimerActive(false); // disable timer
         try {
             const isAssociated = await API.isCaptionAssociatedToMeme(meme.id, caption.id); // check if caption is associated to meme
@@ -41,7 +41,7 @@ function TableCaptions(props) {
 
             const roundSave = {
                 roundId: round,
-                username: props.user ? props.user.name : null,
+                userId: props.user ? props.user.id : null,
                 date: dayjs().format('YYYY-MM-DD'),
                 points: pointsToAdd,
                 meme: meme,
@@ -68,7 +68,6 @@ function TableCaptions(props) {
 
         } catch (error) {
             setModalBody("Error during fetch of captions");
-            console.error("Error during fetch of captions", error);
         }
         setModalShow(true); // show modal
     };
@@ -76,13 +75,14 @@ function TableCaptions(props) {
     const registerRounds = async (rounds) => {
         for (let i = 0; i < rounds.length; i++) {
             const round = rounds[i];
-            await API.registerRound(round.roundId, round.username, round.date, round.points, round.meme);
+            await API.registerRound(round.roundId, round.userId, round.date, round.points, round.meme);
         }
     };
 
     return (
         <>
             <MyVerticallyCenteredModal
+                user={props.user}
                 setHistoryRound={setHistoryRound}
                 historyRound={historyRound}
                 loggedIn={props.loggedIn}
@@ -119,6 +119,7 @@ function TableCaptions(props) {
 }
 
 function MyVerticallyCenteredModal(props) {
+    console.log("Utente in modale: ", props.user.id)
     const navigate = useNavigate();
     const filteredRounds = props.historyRound.filter(round => round.points === 5);
    
@@ -163,7 +164,30 @@ function MyVerticallyCenteredModal(props) {
                 <h4>{props.modalBody}</h4> {/* Visualizza il testo del modale in base a modalBody */}
                 {props.loggedIn && <h5>Current Points: {props.points}</h5>} {/* Visualizza i punti attuali */}
                 {props.loggedIn && props.round === 3 && filteredRounds.length>0 && (
-                    <h4>{filteredRounds[0].text}</h4>
+                    <Table striped bordered hover>
+                    <thead>
+                        <tr>
+                            <th>Meme</th>
+                            <th>Text</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {filteredRounds.map((round, index) => (
+                            <tr key={index}>
+                                <td>
+                                    <Image
+                                        src={`http://localhost:3001/public/images/${round.meme.image}`}
+                                        rounded
+                                        alt="Meme"
+                                        onError={(e) => console.error('Image not found:', round.meme.image, e)}
+                                        style={{ width: '100px', height: '100px' }}
+                                    />
+                                </td>
+                                <td>{round.text}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </Table>
                 )}
             </Modal.Body>
             <Modal.Footer>
@@ -179,6 +203,7 @@ function MyVerticallyCenteredModal(props) {
 }
 
 export function Game(props) {
+    console.log("utente: " + props.user)
     return (
         <>
             <Header loggedIn={props.loggedIn} />

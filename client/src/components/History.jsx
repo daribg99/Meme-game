@@ -2,6 +2,7 @@ import { Tab, Table } from "react-bootstrap";
 import { useEffect, useState } from "react";
 import { Image } from "react-bootstrap";
 import API from '../API.js';
+import { Header } from "./Header.jsx";
 
 export function History(props) {
     const [history, setHistory] = useState([]);
@@ -29,6 +30,7 @@ export function History(props) {
 
     return (
         <>
+            <Header loggedIn={props.loggedIn} user={props.user} />
             <h1>This is your game's history {props.user ? props.user.name : null}</h1>
             {Object.keys(groupedHistory).map((gameId) => (
                 <div key={gameId}>
@@ -39,6 +41,7 @@ export function History(props) {
                                 <th>Round</th>
                                 <th>Date</th>
                                 <th>Score</th>
+                                <th>Meme</th>
                             </tr>
                         </thead>
                         <tbody>

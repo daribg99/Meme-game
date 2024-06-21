@@ -77,11 +77,11 @@ async function restoreAllMemes(){
     }).then(handleInvalidResponse);
 }
 
-async function registerRound(roundId, username, date, score, meme) {
+async function registerRound(roundId, userId, date, score, meme) {
     // Costruisci il corpo della richiesta
     const requestBody = {
         roundId: roundId,
-        username: username,
+        userId: userId,
         date:date,
         score: score,
         meme: meme.image,

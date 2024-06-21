@@ -29,7 +29,6 @@ const [feedback, setFeedback] = useState('');
         try {
             const meme = await API.getRandomMeme();
             setMeme(meme);  
-            console.log("Il meme in App è: " + meme.id + " " + meme.image + " " + meme.used)         
             const caps = await API.getSevenCaptions(meme.id);
             setCaptions(caps);
         } catch (error) {
@@ -57,7 +56,6 @@ useEffect(() => {
         }
       }
     });
-    console.log("Utente loggato: " + user);
 }, []);
 
 const handleLogin = async (credentials) => {
@@ -104,8 +102,8 @@ const handleLogout = async () => {
     <Routes>
       <Route path='/'  element={<LoginForm login={handleLogin} user={user}/>} />
       <Route path='/menu/'  element={<Menu logout={handleLogout} user={user} loggedIn={loggedIn} />}/>
-      <Route path='/menu/game'  element={<Game loggedIn={loggedIn} setShouldRefresh={setShouldRefresh} meme={meme} captions={captions} />} /> {/* Utilizza Outlet per inserire Header e Game insieme */}
-      <Route path='/menu/history'  element={<History user = {user} login={handleLogin} logout={handleLogout} />}/>
+      <Route path='/menu/game'  element={<Game user={user} loggedIn={loggedIn} setShouldRefresh={setShouldRefresh} meme={meme} captions={captions} />} /> {/* Utilizza Outlet per inserire Header e Game insieme */}
+      <Route path='/menu/history'  element={<History loggedIn={loggedIn} user = {user} login={handleLogin} logout={handleLogout} />}/>
       <Route path='*' element={<NotFound />} />
     </Routes>
     </>

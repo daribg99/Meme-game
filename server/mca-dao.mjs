@@ -155,7 +155,6 @@ export const getCaptionByIdMeme = (idMeme) => {
                 const captions = [];
                 const idCaptions = associationRows.map(row => row.idCaption); // Extracting ids from associationRows
                 const placeholders = idCaptions.map(() => '?').join(','); // Creating placeholders for SQL IN clause
-                console.log("idCaptions: " + idMeme);
                 const captionSql = `SELECT * FROM captions WHERE id IN (${placeholders})`;
                 dbMeme.all(captionSql, idCaptions, (err, captionRows) => { // Executing the second query
                     if (err) {
