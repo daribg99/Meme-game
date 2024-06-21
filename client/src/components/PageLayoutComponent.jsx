@@ -7,19 +7,36 @@ import { useNavigate } from 'react-router-dom';
 import { Table } from 'react-bootstrap';
 
 function TableCaptions(props) {
-    const [show, setShow] = useState(false);
     const [modalBody, setModalBody] = useState('');
     const [selectedCaption, setSelectedCaption] = useState(null); // Stato per tenere traccia della caption selezionata
-    const handleClose = () => setShow(false);
-    const handleShow = () => setShow(true);
     const [modalShow, setModalShow] = useState(false);
     const [round, setRound] = useState(1);
     const [timeLeft, setTimeLeft] = useState(30);
     const [isTimerActive, setIsTimerActive] = useState(true);
     const [points, setPoints] = useState(0);
     const [historyRound, setHistoryRound] = useState([]);
+    const [endGame, setEndGame] = useState(false);
 
-    console.log("Utente in TableCaptions: ", props.user)
+    useEffect( () => {
+        const resetGame = async () => {
+            setRound(1);
+            setPoints(0);
+            setHistoryRound([]);
+            await API.restoreAllMemes();
+        };
+        resetGame();
+    },[endGame]);
+
+    useEffect( () => {
+        const resetGame = async () => {
+            setRound(1);
+            setPoints(0);
+            setHistoryRound([]);
+            await API.restoreAllMemes();
+        };
+        resetGame();
+    },[endGame]);
+    
     useEffect(() => {
         if (!isTimerActive) return;
         if (timeLeft === 0) {
@@ -83,6 +100,7 @@ function TableCaptions(props) {
     return (
         <>
             <MyVerticallyCenteredModal
+                setEndGame={setEndGame}
                 user={props.user}
                 setHistoryRound={setHistoryRound}
                 historyRound={historyRound}
@@ -126,18 +144,13 @@ function MyVerticallyCenteredModal(props) {
     const handlePlayAnotherGame = async () => {
         if (props.loggedIn) {
             if (props.round === 3) { // Se il round è 3 (ultimo round)
-                props.setPoints(0); // Resetta i punti
-                props.setRound(1); // Resetta il round
-                props.setHistoryRound([]); // Resetta la history round
-                await API.restoreAllMemes(); // restore all memes
+                props.setEndGame(prev => !prev); // Cambia lo stato per attivare il useEffect nel componente genitore (TableCaptions
             } else {
                 await API.restoreAllMemes(); // Restore all memes before updating round
                 props.setRound(prev => prev + 1); // Incrementa il round
             }
         } else {
-            await API.restoreAllMemes(); // Restore all memes before resetting round
-            props.setRound(1);
-            props.setPoints(0);
+            props.setEndGame(prev => !prev); // Cambia lo stato per attivare il useEffect nel componente genitore
         }
 
         props.setShouldRefresh(prev => !prev); // Cambia lo stato per attivare il useEffect nel componente genitore
