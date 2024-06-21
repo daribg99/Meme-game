@@ -1,5 +1,6 @@
 import { Tab, Table } from "react-bootstrap";
 import { useEffect, useState } from "react";
+import { Image } from "react-bootstrap";
 import API from '../API.js';
 
 export function History(props) {
@@ -46,6 +47,14 @@ export function History(props) {
                                     <td>{round.roundId}</td>
                                     <td>{round.date}</td>
                                     <td>{round.score}</td>
+                                    <td><Image
+                                        src={`http://localhost:3001/public/images/${round.meme}`}
+                                        rounded
+                                        alt="Meme"
+                                        onError={(e) => console.error('Image not found:', round.meme, e)}
+                                        style={{ width: '100px', height: '100px' }}
+                                        />
+                                    </td>
                                 </tr>
                             ))}
                         </tbody>
