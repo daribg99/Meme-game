@@ -19,9 +19,13 @@ export function History(props) {
         const grouped = {};
         history.forEach((round) => {
             if (!grouped[round.gameId]) {
-                grouped[round.gameId] = [];
+                grouped[round.gameId] = {
+                    rounds: [],
+                    totalScore: 0
+                };
             }
-            grouped[round.gameId].push(round);
+            grouped[round.gameId].rounds.push(round);
+            grouped[round.gameId].totalScore += round.score; // Aggiungi il punteggio di ogni round al punteggio totale del gioco
         });
         return grouped;
     };
@@ -34,7 +38,7 @@ export function History(props) {
             <h1>This is your game's history {props.user ? props.user.name : null}</h1>
             {Object.keys(groupedHistory).map((gameId) => (
                 <div key={gameId}>
-                    <h2>Game: {gameId}</h2>
+                    <h2>Game: {gameId} - Total Score: {groupedHistory[gameId].totalScore}</h2> {/* Mostra il punteggio totale del gioco */}
                     <Table striped bordered hover>
                         <thead>
                             <tr>
@@ -45,17 +49,18 @@ export function History(props) {
                             </tr>
                         </thead>
                         <tbody>
-                            {groupedHistory[gameId].map((round, index) => (
+                            {groupedHistory[gameId].rounds.map((round, index) => (
                                 <tr key={index}>
                                     <td>{round.roundId}</td>
                                     <td>{round.date}</td>
                                     <td>{round.score}</td>
-                                    <td><Image
-                                        src={`http://localhost:3001/public/images/${round.meme}`}
-                                        rounded
-                                        alt="Meme"
-                                        onError={(e) => console.error('Image not found:', round.meme, e)}
-                                        style={{ width: '100px', height: '100px' }}
+                                    <td>
+                                        <Image
+                                            src={`http://localhost:3001/public/images/${round.meme}`}
+                                            rounded
+                                            alt="Meme"
+                                            onError={(e) => console.error('Image not found:', round.meme, e)}
+                                            style={{ width: '100px', height: '100px' }}
                                         />
                                     </td>
                                 </tr>

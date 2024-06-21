@@ -15,42 +15,43 @@ function TableCaptions(props) {
     const [isTimerActive, setIsTimerActive] = useState(true);
     const [points, setPoints] = useState(0);
     const [historyRound, setHistoryRound] = useState([]);
-    const [endGame, setEndGame] = useState(false);
+    const [filteredRounds, setFilteredRounds] = useState([]); 
 
-    useEffect( () => {
-        const resetGame = async () => {
-            setRound(1);
-            setPoints(0);
-            setHistoryRound([]);
-            await API.restoreAllMemes();
-        };
-        resetGame();
-    },[endGame]);
-
-    useEffect( () => {
-        const resetGame = async () => {
-            setRound(1);
-            setPoints(0);
-            setHistoryRound([]);
-            await API.restoreAllMemes();
-        };
-        resetGame();
-    },[endGame]);
+    
     
     useEffect(() => {
+        const timerFunction = async () => {
         if (!isTimerActive) return;
         if (timeLeft === 0) {
-            setModalBody("Time's up! You didn't choose a caption in time. 0 points");
-            setModalShow(true);
+                const correctCaption = await API.getCaptionByIdMeme(props.meme.id); // qua ho tutte le captions corrette
+                const idCaptionGameRound = props.captions.map(c => c.id);
+                const correctCaptionsFiltered = correctCaption.filter(caption => idCaptionGameRound.includes(caption.id));
+                setModalBody(`Time's up: 0 points. The right caption was: ${correctCaptionsFiltered.map(c => c.text).join(" ")}`);            
+                const roundSave = {
+                    roundId: round,
+                    userId: props.user ? props.user.id : null,
+                    date: dayjs().format('YYYY-MM-DD'),
+                    points: 0,
+                    meme: props.meme,
+                    text: "Time's up!" 
+                };
+                setHistoryRound([...historyRound, roundSave]);
+                if (props.loggedIn && round === 3) {
+                    await registerRounds(historyRound);
+                    setFilteredRounds(historyRound.filter(round => round.points === 5));
+                }
+                setModalShow(true);
             return;
         }
 
         const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
 
         return () => clearTimeout(timer); // Clean up the timer on component unmount or when timeLeft changes
+        }; timerFunction();
     }, [timeLeft, isTimerActive]);
 
     const handleButtonClick = async (meme, caption) => {
+        setSelectedCaption(caption.id);
         setIsTimerActive(false); // disable timer
         try {
             const isAssociated = await API.isCaptionAssociatedToMeme(meme.id, caption.id); // check if caption is associated to meme
@@ -62,14 +63,14 @@ function TableCaptions(props) {
                 date: dayjs().format('YYYY-MM-DD'),
                 points: pointsToAdd,
                 meme: meme,
-                text: caption.text // aggiunta
+                text: caption.text 
             };
-
+            
             const updatedHistory = [...historyRound, roundSave];
 
             if (props.loggedIn && updatedHistory.length === 3) {
                 await registerRounds(updatedHistory);
-
+                setFilteredRounds(updatedHistory.filter(round => round.points === 5));
             } else {
                 setHistoryRound(updatedHistory);
             }
@@ -100,7 +101,7 @@ function TableCaptions(props) {
     return (
         <>
             <MyVerticallyCenteredModal
-                setEndGame={setEndGame}
+                filteredRounds={filteredRounds}
                 user={props.user}
                 setHistoryRound={setHistoryRound}
                 historyRound={historyRound}
@@ -139,18 +140,21 @@ function TableCaptions(props) {
 
 function MyVerticallyCenteredModal(props) {
     const navigate = useNavigate();
-    const filteredRounds = props.historyRound.filter(round => round.points === 5);
-   console.log("Round con risposta corretta: ", filteredRounds);
-    const handlePlayAnotherGame = async () => {
+   //console.log("Round con risposta corretta: ", filteredRounds);
+    const handlePlayAnotherGameOrRound = async () => {
         if (props.loggedIn) {
             if (props.round === 3) { // Se il round è 3 (ultimo round)
-                props.setEndGame(prev => !prev); // Cambia lo stato per attivare il useEffect nel componente genitore (TableCaptions
-            } else {
+                props.setPoints(0); // Resetta i punti
+                props.setRound(1); // Resetta il round
+                props.setHistoryRound([]); // Resetta la history
                 await API.restoreAllMemes(); // Restore all memes before updating round
+            } else {
                 props.setRound(prev => prev + 1); // Incrementa il round
             }
         } else {
-            props.setEndGame(prev => !prev); // Cambia lo stato per attivare il useEffect nel componente genitore
+            await API.restoreAllMemes(); // Restore all memes before updating round
+            props.setRound(1);
+            props.setPoints(0);
         }
 
         props.setShouldRefresh(prev => !prev); // Cambia lo stato per attivare il useEffect nel componente genitore
@@ -176,7 +180,7 @@ function MyVerticallyCenteredModal(props) {
             <Modal.Body>
                 <h4>{props.modalBody}</h4> {/* Visualizza il testo del modale in base a modalBody */}
                 {props.loggedIn && <h5>Current Points: {props.points}</h5>} {/* Visualizza i punti attuali */}
-                {props.loggedIn && props.round === 3 && filteredRounds.length>0 && (
+                {props.loggedIn && props.round === 3 && props.filteredRounds.length>0 && (
                     <Table striped bordered hover>
                     <thead>
                         <tr>
@@ -185,7 +189,7 @@ function MyVerticallyCenteredModal(props) {
                         </tr>
                     </thead>
                     <tbody>
-                        {filteredRounds.map((round, index) => (
+                        {props.filteredRounds.map((round, index) => (
                             <tr key={index}>
                                 <td>
                                     <Image
@@ -205,11 +209,11 @@ function MyVerticallyCenteredModal(props) {
             </Modal.Body>
             <Modal.Footer>
                 {(props.loggedIn && props.round !== 3) ? (
-                    <Button onClick={handlePlayAnotherGame}>Next Round</Button>
+                    <Button onClick={handlePlayAnotherGameOrRound}>Next Round</Button>
                 ) : (
-                    <Button onClick={handlePlayAnotherGame}>Play Another Game</Button>
+                    <Button onClick={handlePlayAnotherGameOrRound}>Play Another Game</Button>
                 )}
-                <Button onClick={() => navigate('/menu')}>Back to menu</Button>
+                <Button onClick={ async () => { await API.restoreAllMemes(), navigate('/menu')}}>Back to menu</Button>
             </Modal.Footer>
         </Modal>
     );
