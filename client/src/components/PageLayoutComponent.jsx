@@ -222,7 +222,6 @@ function MyVerticallyCenteredModal(props) {
 export function Game(props) {
     return (
         <>
-            <Header loggedIn={props.loggedIn} />
             <Image
                 src={`http://localhost:3001/public/images/${props.meme.image}`}
                 rounded

@@ -79,8 +79,14 @@ LoginForm.propTypes = {
 }
 
 function LogoutButton(props) {
+  const navigate = useNavigate();
+  const handleClick = () => {
+    props.logout()
+      .then(() => navigate('/'))
+      .catch((err) => console.error(err));
+  }
   return (
-    <Button variant="outline-light" onClick={props.logout}>Logout</Button>
+    <Button variant="outline-light" onClick={handleClick}>Logout</Button>
   )
 }
 

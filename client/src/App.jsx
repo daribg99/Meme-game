@@ -64,6 +64,7 @@ const handleLogin = async (credentials) => {
   setFeedback("Welcome, "+user.name);
 };
 const handleLogout = async () => {
+  console.log("Logging out...");
   await API.logOut();
   // clean up everything
   setLoggedIn(false); setUser(null);
@@ -98,10 +99,10 @@ const handleLogout = async () => {
 
   return (
    <>
-    
+    <Header logout={handleLogout} login={handleLogin} loggedIn={loggedIn}/>
     <Routes>
       <Route path='/'  element={<LoginForm login={handleLogin} user={user}/>} />
-      <Route path='/menu/'  element={<Menu logout={handleLogout} user={user} loggedIn={loggedIn} />}/>
+      <Route path='/menu/'  element={<Menu logout={handleLogout} login={handleLogin} user={user} loggedIn={loggedIn} />}/>
       <Route path='/menu/game'  element={<Game user={user} loggedIn={loggedIn} setShouldRefresh={setShouldRefresh} meme={meme} captions={captions} />} /> {/* Utilizza Outlet per inserire Header e Game insieme */}
       <Route path='/menu/history'  element={<History loggedIn={loggedIn} user = {user} login={handleLogin} logout={handleLogout} />}/>
       <Route path='*' element={<NotFound />} />

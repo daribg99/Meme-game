@@ -1,11 +1,12 @@
 import { Button, Col, Container, Row } from "react-bootstrap";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import '../App.css'
 import { LogoutButton, LoginButton } from './AuthComponents';
   
 
 export function Header(props){
     const navigate=useNavigate();
+    
   return (
     <header className="header py-1 py-md-3 border-bottom bg-primary">
       <Container fluid className="gap-3 align-items-center">
@@ -14,7 +15,7 @@ export function Header(props){
             <h1 className="text-white">What do you Meme?</h1>
           </Col>
           <Col xs={4} md={2} className="text-end">
-            {props.loggedIn ? <LogoutButton /> : <LoginButton />}
+            {props.loggedIn ? <LogoutButton logout={props.logout} /> : <LoginButton />}
           </Col>
           <Col>
           {props.loggedIn && <Button >History</Button>}
