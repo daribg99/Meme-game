@@ -10,9 +10,9 @@ export function Menu(props) {
     }
 
     return (
-        <div className="menu-container">
+        <div align="center" className="button-play" >
             <Button onClick={handleClick} style={{
-                    backgroundColor: '#87CEEB', // Azzurro chiaro
+                    backgroundColor: '#dd3a3a', // rosso 
                     borderColor: '#87CEEB',
                     width: '200px',
                     height: '80px',

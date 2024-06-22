@@ -119,13 +119,24 @@ function TableCaptions(props) {
                 modalBody={modalBody} // Passa modalBody come prop
                 points={points} // Passa i punti come prop
             />
-            <div>
-                <h4>Time left: {timeLeft} seconds</h4>
+
+<div >
+    <div style={{ display: "flex" }}>
+        <div style={{ width: "50%" }}>
+            <div style={{ marginBottom: "10px" }}>
+            <h1>Choose a caption</h1>
             </div>
-            <h2>Choose a caption</h2>
+        </div>
+        <div style={{ width: "50%" }}>
+            <div style={{ marginBottom: "10px" }}>
+                <h1 style={{color:"#dd3a3a"}}>Time left: {timeLeft} seconds</h1>
+            </div>
+        </div>
+    </div>
+</div>
             {props.captions.map((caption) => (
                 <Row key={caption.id}>
-                    <Button
+                    <Button className="button-captions"
                         variant="primary"
                         onClick={() => handleButtonClick(props.meme, caption)}
                         disabled={selectedCaption !== null} // Disabilita il pulsante se è stata selezionata una caption
@@ -165,21 +176,17 @@ function MyVerticallyCenteredModal(props) {
     };
 
     return (
-        <Modal
+        
+        <Modal className="modale"
             show={props.show}
             onHide={props.onHide}
             size="lg"
             aria-labelledby="contained-modal-title-vcenter"
             centered
         >
-            <Modal.Header closeButton>
-                <Modal.Title id="contained-modal-title-vcenter">
-                    Result
-                </Modal.Title>
-            </Modal.Header>
             <Modal.Body>
-                <h4>{props.modalBody}</h4> {/* Visualizza il testo del modale in base a modalBody */}
-                {props.loggedIn && <h5>Current Points: {props.points}</h5>} {/* Visualizza i punti attuali */}
+                <h4>{props.modalBody}</h4> 
+                {props.loggedIn && <h5>Current Points: {props.points}</h5>} 
                 {props.loggedIn && props.round === 3 && props.filteredRounds.length>0 && (
                     <Table striped bordered hover>
                     <thead>
@@ -209,11 +216,11 @@ function MyVerticallyCenteredModal(props) {
             </Modal.Body>
             <Modal.Footer>
                 {(props.loggedIn && props.round !== 3) ? (
-                    <Button onClick={handlePlayAnotherGameOrRound}>Next Round</Button>
+                    <Button className="button-modal" onClick={handlePlayAnotherGameOrRound}>Next Round</Button>
                 ) : (
-                    <Button onClick={handlePlayAnotherGameOrRound}>Play Another Game</Button>
+                    <Button className="button-modal" onClick={handlePlayAnotherGameOrRound}>Play Another Game</Button>
                 )}
-                <Button onClick={ async () => { await API.restoreAllMemes(), navigate('/menu')}}>Back to menu</Button>
+                <Button className="button-modal" onClick={ async () => { await API.restoreAllMemes(), navigate('/menu')}}>Back to menu</Button>
             </Modal.Footer>
         </Modal>
     );
@@ -221,14 +228,40 @@ function MyVerticallyCenteredModal(props) {
 
 export function Game(props) {
     return (
-        <>
+        /*
+        <>  
+            <div className="game">
             <Image
                 src={`http://localhost:3001/public/images/${props.meme.image}`}
                 rounded
                 alt="Meme"
                 onError={(e) => console.error('Image not found:', props.meme.image, e)}
+                style={{ width: '500px', height: '350px' }}
             />
             <TableCaptions user={props.user} loggedIn={props.loggedIn} setShouldRefresh={props.setShouldRefresh} meme={props.meme} captions={props.captions} />
+            </div>
         </>
+        */
+       <>
+        <div className="game">
+        <div style={{ display: "flex",padding: "10px" }}>
+        <div style={{ width: "50%", marginRight: "20px" }}>
+            <div style={{ padding:"80px",marginBottom: "30px" }}>
+                <Image
+                src={`http://localhost:3001/public/images/${props.meme.image}`}
+                rounded
+                alt="Meme"
+                onError={(e) => console.error('Image not found:', props.meme.image, e)}
+                style={{ width: '500px', height: '350px', borderRadius:"10px" }}
+            /></div>
+        </div>
+        <div>
+            <div style={{ marginBottom: "10px" }}>            
+                <TableCaptions user={props.user} loggedIn={props.loggedIn} setShouldRefresh={props.setShouldRefresh} meme={props.meme} captions={props.captions} />
+            </div>
+        </div>
+    </div>
+    </div>
+    </>
     );
 }

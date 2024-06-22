@@ -68,7 +68,7 @@ function LoginForm(props) {
           </Form.Group>
           <div align="center" padding="30px">
             <br></br>
-            <Button  className="button-form " type="submit">Login</Button>
+            <Button  style={{cursor: "pointer"}} className="button-form " type="submit">Login</Button>
           </div>
         </Form>
         <div align="center">
@@ -96,7 +96,7 @@ function LogoutButton(props) {
       .catch((err) => console.error(err));
   }
   return (
-    <Button variant="outline-light" className="button-menu " onClick={handleClick}>Logout</Button>
+    <Button style={{cursor:"pointer"}} variant="outline-light" className="button-menu " onClick={handleClick}>Logout</Button>
   )
 }
 
@@ -107,7 +107,7 @@ LogoutButton.propTypes = {
 function LoginButton() {
   const navigate = useNavigate();
   return (
-    <Button variant="outline-light" className="button-menu" onClick={() => navigate('/')}>Login</Button>
+    <Button style={{cursor:"pointer"}} variant="outline-light" className="button-menu" onClick={() => navigate('/')}>Login</Button>
   )
 }
 
