@@ -28,11 +28,11 @@ function LoginForm(props) {
   };
 
   return (
-    <div align="center">
+    <div className="login-form">
     <Container className='loginForm'>
     <Row>
       <Col>
-        <h1 className="pb-3">Login</h1>
+      <h1 style={{ textAlign:"center", color:"#fff"}}>Login</h1>
         <Form onSubmit={handleSubmit}>
           <Alert
             dismissible
@@ -42,30 +42,40 @@ function LoginForm(props) {
           >
             {errorMessage}
           </Alert>
-          <Form.Group className="mb-3" controlId="username">
-            <Form.Label>Email</Form.Label>
+          <Form.Group style={{textAlign:"center"}} className="mb-3" controlId="username">
+            
             <Form.Control
+              style={{width:"70%",border:"0px", height:"30px", borderRadius:"10px",fontSize:"15px", textAlign:"left", padding:"5px"}}
               type="email"
               value={username}
-              placeholder="Example: john.doe@polito.it"
+              placeholder="Email address"
               onChange={(ev) => setUsername(ev.target.value)}
               required
             />
           </Form.Group>
-          <Form.Group className="mb-3" controlId="password">
-            <Form.Label>Password</Form.Label>
+          <Form.Group style={{textAlign:"center"}} className="mb-3" controlId="password">
+            <br></br>
             <Form.Control
+            style={{width:"70%", border:"0px", height:"30px", borderRadius:"10px",fontSize:"15px", textAlign:"left", padding:"5px"}}
+
               type="password"
               value={password}
-              placeholder="Enter the password."
+              placeholder="Password"
               onChange={(ev) => setPassword(ev.target.value)}
               required
               minLength={6}
             />
           </Form.Group>
-          <Button className="mt-3" type="submit">Login</Button>
+          <div align="center" padding="30px">
+            <br></br>
+            <Button  className="button-form " type="submit">Login</Button>
+          </div>
         </Form>
-        <Button onClick={()=>navigate('/menu')}>Do you not have an account? Play without login! </Button>
+        <div align="center">
+        <br></br>
+        <p style={{color:"#fff", cursor: "pointer"}} onClick={()=>navigate('/menu')}>
+            <u>Do you not have an account? Play without login!</u>
+        </p>        </div>      
       </Col>
     </Row>
     </Container>
