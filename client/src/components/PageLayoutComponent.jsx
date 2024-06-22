@@ -188,11 +188,12 @@ function MyVerticallyCenteredModal(props) {
                 <h4>{props.modalBody}</h4> 
                 {props.loggedIn && <h5>Current Points: {props.points}</h5>} 
                 {props.loggedIn && props.round === 3 && props.filteredRounds.length>0 && (
-                    <Table striped bordered hover>
+                    <Table striped bordered hover align="center">
                     <thead>
                         <tr>
-                            <th>Meme</th>
-                            <th>Text</th>
+                            <th></th>
+                            <th width="20px"></th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -207,13 +208,15 @@ function MyVerticallyCenteredModal(props) {
                                         style={{ width: '100px', height: '100px' }}
                                     />
                                 </td>
-                                <td>{round.text}</td>
+                                <td></td>
+                                <td align="left" >{round.text}</td>
                             </tr>
                         ))}
                     </tbody>
                 </Table>
                 )}
             </Modal.Body>
+            <br></br>
             <Modal.Footer>
                 {(props.loggedIn && props.round !== 3) ? (
                     <Button className="button-modal" onClick={handlePlayAnotherGameOrRound}>Next Round</Button>

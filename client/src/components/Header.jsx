@@ -38,7 +38,7 @@ export function Header(props){
   
   <>
   <div style={{backgroundColor:"#264654", padding:"10px",color:"#ffffff",width:"100%"}}>
-  <table width="100%">
+  <table width="100%" style={{paddingRight:"20px"}}>
     <tbody>
     <tr width="100%">
       <td width="70%"><h1 className="text-white">What do you <span style={{ color: '#dd3a3a', textShadow: '1px 1px black' }}>Meme</span>?</h1></td>

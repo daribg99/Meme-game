@@ -10,7 +10,7 @@ import { Game } from './components/PageLayoutComponent.jsx';
 import { History } from './components/History.jsx';
 import { Outlet } from 'react-router-dom';
 import { Header } from './components/Header.jsx';
-import { Test } from './components/Test.jsx';
+
 
 import API from './API.js';
 
@@ -107,7 +107,6 @@ const handleLogout = async () => {
       <Route path='/menu/'  element={<Menu logout={handleLogout} login={handleLogin} user={user} loggedIn={loggedIn} />}/>
       <Route path='/menu/game'  element={<Game user={user} loggedIn={loggedIn} setShouldRefresh={setShouldRefresh} meme={meme} captions={captions} />} /> {/* Utilizza Outlet per inserire Header e Game insieme */}
       <Route path='/menu/history'  element={<History loggedIn={loggedIn} user = {user} login={handleLogin} logout={handleLogout} />}/>
-      <Route path='/test' element={<Test/>} />
       <Route path='*' element={<NotFound />} />
    </Routes>
     </>
