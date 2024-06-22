@@ -28,11 +28,10 @@ function LoginForm(props) {
   };
 
   return (
-    <>
+    <div align="center">
     <Container className='loginForm'>
-   <Row> <h1>Welcome to What do you Meme</h1></Row>
-    <Row className="mt-5 justify-content-center">
-      <Col md={4} className="text-center">
+    <Row>
+      <Col>
         <h1 className="pb-3">Login</h1>
         <Form onSubmit={handleSubmit}>
           <Alert
@@ -70,7 +69,8 @@ function LoginForm(props) {
       </Col>
     </Row>
     </Container>
-    </>
+    </div>
+   
   )
 }
 
@@ -86,7 +86,7 @@ function LogoutButton(props) {
       .catch((err) => console.error(err));
   }
   return (
-    <Button variant="outline-light" onClick={handleClick}>Logout</Button>
+    <Button variant="outline-light" className="button-menu " onClick={handleClick}>Logout</Button>
   )
 }
 
@@ -97,7 +97,7 @@ LogoutButton.propTypes = {
 function LoginButton() {
   const navigate = useNavigate();
   return (
-    <Button variant="outline-light" onClick={() => navigate('/')}>Login</Button>
+    <Button variant="outline-light" className="button-menu" onClick={() => navigate('/')}>Login</Button>
   )
 }
 

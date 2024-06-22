@@ -10,10 +10,29 @@ export function Menu(props) {
     }
 
     return (
-        <div className="d-flex flex-column align-items-center justify-content-center">
-            <h1>Welcome to What do you meme</h1>
-            <Button onClick={handleClick} className="btn-lg btn-primary mb-3">Play a game</Button>
-            {props.loggedIn && (
+        <div className="menu-container">
+            <Button onClick={handleClick} style={{
+                    backgroundColor: '#87CEEB', // Azzurro chiaro
+                    borderColor: '#87CEEB',
+                    width: '200px',
+                    height: '80px',
+                    fontSize: '1.5rem',
+                    transition: 'transform 0.3s ease', // Aggiunta di transizione
+                    borderRadius: '10px'
+                }}
+                onMouseEnter={(e) => {
+                    e.target.style.transform = 'scale(1.1)'; // Ingrandisce il bottone
+                }}
+                onMouseLeave={(e) => {
+                    e.target.style.transform = 'scale(1)'; // Riporta il bottone alla dimensione originale
+                }}>Play game</Button>
+            
+        </div>
+    );
+}
+
+/*
+{props.loggedIn && (
                 <Button onClick={() => navigate('/menu/history')} className="btn-lg btn-outline-primary mb-3">History</Button>
             )}
             {props.loggedIn ? (
@@ -21,6 +40,4 @@ export function Menu(props) {
             ) : (
                 <LoginButton />
             )}
-        </div>
-    );
-}
+*/
