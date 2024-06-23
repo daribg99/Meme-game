@@ -139,7 +139,7 @@ function TableCaptions(props) {
                     <Button className="button-captions"
                         variant="primary"
                         onClick={() => handleButtonClick(props.meme, caption)}
-                        disabled={selectedCaption !== null} // Disabilita il pulsante se è stata selezionata una caption
+                        disabled={selectedCaption !== null && selectedCaption !== caption.id} // Disabilita il pulsante se è stata selezionata una caption
                     >
                         {caption.text}
                     </Button>

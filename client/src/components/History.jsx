@@ -47,7 +47,7 @@ export function History(props) {
                     </div>
                 </div>
             </div>
-            <h1 align="center">This is your game's history {props.user ? props.user.name : null}</h1>
+            <h1 align="center">This is your game's history, {props.user ? props.user.name : null}</h1>
             {Object.keys(groupedHistory).map((gameId) => (
                 <div key={gameId} align="center">
                     <h2 align="center">Game: {gameId} - Total Score: {groupedHistory[gameId].totalScore}</h2> {/* Mostra il punteggio totale del gioco */}
