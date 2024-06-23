@@ -15,25 +15,25 @@ function TableCaptions(props) {
     const [isTimerActive, setIsTimerActive] = useState(true);
     const [points, setPoints] = useState(0);
     const [historyRound, setHistoryRound] = useState([]);
-    const [filteredRounds, setFilteredRounds] = useState([]); 
+    const [filteredRounds, setFilteredRounds] = useState([]);
 
-    
-    
+
+
     useEffect(() => {
         const timerFunction = async () => {
-        if (!isTimerActive) return;
-        if (timeLeft === 0) {
+            if (!isTimerActive) return;
+            if (timeLeft === 0) {
                 const correctCaption = await API.getCaptionByIdMeme(props.meme.id); // qua ho tutte le captions corrette
                 const idCaptionGameRound = props.captions.map(c => c.id);
                 const correctCaptionsFiltered = correctCaption.filter(caption => idCaptionGameRound.includes(caption.id));
-                setModalBody(`Time's up: 0 points. The right caption was: ${correctCaptionsFiltered.map(c => c.text).join(" ")}`);            
+                setModalBody(`Time's up: 0 points. The right caption was: ${correctCaptionsFiltered.map(c => c.text).join(" ")}`);
                 const roundSave = {
                     roundId: round,
                     userId: props.user ? props.user.id : null,
                     date: dayjs().format('YYYY-MM-DD'),
                     points: 0,
                     meme: props.meme,
-                    text: "Time's up!" 
+                    text: "Time's up!"
                 };
                 setHistoryRound([...historyRound, roundSave]);
                 if (props.loggedIn && round === 3) {
@@ -41,12 +41,12 @@ function TableCaptions(props) {
                     setFilteredRounds(historyRound.filter(round => round.points === 5));
                 }
                 setModalShow(true);
-            return;
-        }
+                return;
+            }
 
-        const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
+            const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
 
-        return () => clearTimeout(timer); // Clean up the timer on component unmount or when timeLeft changes
+            return () => clearTimeout(timer); // Clean up the timer on component unmount or when timeLeft changes
         }; timerFunction();
     }, [timeLeft, isTimerActive]);
 
@@ -63,9 +63,9 @@ function TableCaptions(props) {
                 date: dayjs().format('YYYY-MM-DD'),
                 points: pointsToAdd,
                 meme: meme,
-                text: caption.text 
+                text: caption.text
             };
-            
+
             const updatedHistory = [...historyRound, roundSave];
 
             if (props.loggedIn && updatedHistory.length === 3) {
@@ -120,20 +120,20 @@ function TableCaptions(props) {
                 points={points} // Passa i punti come prop
             />
 
-<div >
-    <div style={{ display: "flex" }}>
-        <div style={{ width: "50%" }}>
-            <div style={{ marginBottom: "10px" }}>
-            <h1>Choose a caption</h1>
+            <div >
+                <div style={{ display: "flex" }}>
+                    <div style={{ width: "50%" }}>
+                        <div style={{ marginBottom: "10px" }}>
+                            <h1>Choose a caption</h1>
+                        </div>
+                    </div>
+                    <div style={{ width: "40%" }}>
+                        <div style={{ marginBottom: "10px" }}>
+                            <h1 style={{ color: "#dd3a3a" }}> {timeLeft} seconds</h1>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </div>
-        <div style={{ width: "40%" }}>
-            <div style={{ marginBottom: "10px" }}>
-                <h1 style={{color:"#dd3a3a"}}> {timeLeft} seconds</h1>
-            </div>
-        </div>
-    </div>
-</div>
             {props.captions.map((caption) => (
                 <Row key={caption.id}>
                     <Button className="button-captions"
@@ -151,7 +151,7 @@ function TableCaptions(props) {
 
 function MyVerticallyCenteredModal(props) {
     const navigate = useNavigate();
-   //console.log("Round con risposta corretta: ", filteredRounds);
+    //console.log("Round con risposta corretta: ", filteredRounds);
     const handlePlayAnotherGameOrRound = async () => {
         if (props.loggedIn) {
             if (props.round === 3) { // Se il round è 3 (ultimo round)
@@ -176,7 +176,7 @@ function MyVerticallyCenteredModal(props) {
     };
 
     return (
-        
+
         <Modal className="modale"
             show={props.show}
             onHide={props.onHide}
@@ -185,35 +185,35 @@ function MyVerticallyCenteredModal(props) {
             centered
         >
             <Modal.Body>
-                <h4>{props.modalBody}</h4> 
-                {props.loggedIn && <h5>Current Points: {props.points}</h5>} 
-                {props.loggedIn && props.round === 3 && props.filteredRounds.length>0 && (
+                <h4>{props.modalBody}</h4>
+                {props.loggedIn && <h5>Current Points: {props.points}</h5>}
+                {props.loggedIn && props.round === 3 && props.filteredRounds.length > 0 && (
                     <Table striped bordered hover align="center">
-                    <thead>
-                        <tr>
-                            <th></th>
-                            <th width="20px"></th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {props.filteredRounds.map((round, index) => (
-                            <tr key={index}>
-                                <td>
-                                    <Image
-                                        src={`http://localhost:3001/public/images/${round.meme.image}`}
-                                        rounded
-                                        alt="Meme"
-                                        onError={(e) => console.error('Image not found:', round.meme.image, e)}
-                                        style={{ width: '100px', height: '100px' }}
-                                    />
-                                </td>
-                                <td></td>
-                                <td align="left" >{round.text}</td>
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th width="20px"></th>
+                                <th></th>
                             </tr>
-                        ))}
-                    </tbody>
-                </Table>
+                        </thead>
+                        <tbody>
+                            {props.filteredRounds.map((round, index) => (
+                                <tr key={index}>
+                                    <td>
+                                        <Image
+                                            src={`http://localhost:3001/public/images/${round.meme.image}`}
+                                            rounded
+                                            alt="Meme"
+                                            onError={(e) => console.error('Image not found:', round.meme.image, e)}
+                                            style={{ width: '100px', height: '100px' }}
+                                        />
+                                    </td>
+                                    <td></td>
+                                    <td align="left" >{round.text}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </Table>
                 )}
             </Modal.Body>
             <br></br>
@@ -223,7 +223,7 @@ function MyVerticallyCenteredModal(props) {
                 ) : (
                     <Button className="button-modal" onClick={handlePlayAnotherGameOrRound}>Play Another Game</Button>
                 )}
-                <Button className="button-modal" onClick={ async () => { await API.restoreAllMemes(), props.setShouldRefresh(prev=>!prev),navigate('/menu')}}>Back to menu</Button>
+                <Button className="button-modal" onClick={async () => { await API.restoreAllMemes(), props.setShouldRefresh(prev => !prev), navigate('/menu') }}>Back to menu</Button>
             </Modal.Footer>
         </Modal>
     );
@@ -245,26 +245,26 @@ export function Game(props) {
             </div>
         </>
         */
-       <>
-        <div className="game">
-        <div style={{ display: "flex",padding: "10px" }}>
-        <div style={{ width: "50%", marginRight: "20px" }}>
-            <div style={{ padding:"80px",marginBottom: "30px" }}>
-                <Image
-                src={`http://localhost:3001/public/images/${props.meme.image}`}
-                rounded
-                alt="Meme"
-                onError={(e) => console.error('Image not found:', props.meme.image, e)}
-                style={{ width: '400px', height: '300px', borderRadius:"10px" }}
-            /></div>
-        </div>
-        <div>
-            <div style={{ marginBottom: "10px" }}>            
-                <TableCaptions user={props.user} loggedIn={props.loggedIn} setShouldRefresh={props.setShouldRefresh} meme={props.meme} captions={props.captions} />
+        <>
+            <div className="game">
+                <div style={{ display: "flex", padding: "10px" }}>
+                    <div style={{ width: "50%", marginRight: "20px" }}>
+                        <div style={{ padding: "80px", marginBottom: "30px" }}>
+                            <Image
+                                src={`http://localhost:3001/public/images/${props.meme.image}`}
+                                rounded
+                                alt="Meme"
+                                onError={(e) => console.error('Image not found:', props.meme.image, e)}
+                                style={{ width: '400px', height: '300px', borderRadius: "10px" }}
+                            /></div>
+                    </div>
+                    <div>
+                        <div style={{ marginBottom: "10px" }}>
+                            <TableCaptions user={props.user} loggedIn={props.loggedIn} setShouldRefresh={props.setShouldRefresh} meme={props.meme} captions={props.captions} />
+                        </div>
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
-    </div>
-    </>
+        </>
     );
 }
