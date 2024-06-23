@@ -127,9 +127,9 @@ function TableCaptions(props) {
             <h1>Choose a caption</h1>
             </div>
         </div>
-        <div style={{ width: "50%" }}>
+        <div style={{ width: "40%" }}>
             <div style={{ marginBottom: "10px" }}>
-                <h1 style={{color:"#dd3a3a"}}>Time left: {timeLeft} seconds</h1>
+                <h1 style={{color:"#dd3a3a"}}> {timeLeft} seconds</h1>
             </div>
         </div>
     </div>
@@ -223,7 +223,7 @@ function MyVerticallyCenteredModal(props) {
                 ) : (
                     <Button className="button-modal" onClick={handlePlayAnotherGameOrRound}>Play Another Game</Button>
                 )}
-                <Button className="button-modal" onClick={ async () => { await API.restoreAllMemes(), navigate('/menu')}}>Back to menu</Button>
+                <Button className="button-modal" onClick={ async () => { await API.restoreAllMemes(), props.setShouldRefresh(prev=>!prev),navigate('/menu')}}>Back to menu</Button>
             </Modal.Footer>
         </Modal>
     );
@@ -255,7 +255,7 @@ export function Game(props) {
                 rounded
                 alt="Meme"
                 onError={(e) => console.error('Image not found:', props.meme.image, e)}
-                style={{ width: '500px', height: '350px', borderRadius:"10px" }}
+                style={{ width: '400px', height: '300px', borderRadius:"10px" }}
             /></div>
         </div>
         <div>
