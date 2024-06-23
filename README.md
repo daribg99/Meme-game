@@ -50,8 +50,17 @@
   - it is used to set Used=1 for al meme. No parameters
   - it return 200 status or 500 if error
 - GET `/api/memes/:id/captions`
+  - it is used to get all captions for a meme. Parameters:
+    * 'id': id of the meme
+  - it return all the associated captions in a json
 - POST `/api/history`
+  - it is used to register a round for a player. Body contentent:
+    * the body contains roundId, userId, date, score, meme of the last round
+  - it return true or false
 - GET `/api/history/:userId`
+  - it is used to get the history of the player. Parameters:
+    * 'userId': the id of the player
+  - it return all the round of all the game in a json
     
 
 ## Database Tables

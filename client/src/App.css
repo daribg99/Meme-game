@@ -205,3 +205,49 @@ body {
   
   text-align: CENTER;
 }
+
+.profile-container {
+  max-width: 600px;
+  margin: auto;
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  background-color: #f9f9f9;
+}
+
+.profile-container h1 {
+  text-align: center;
+  margin-bottom: 20px;
+  font-size: 2em;
+}
+
+.profile-details {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.profile-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px;
+  border-bottom: 1px solid #ccc;
+}
+
+.profile-item h3 {
+  margin: 0;
+  font-weight: normal;
+  color: #555;
+}
+
+.profile-item p {
+  margin: 0;
+  font-weight: bold;
+  color: #333;
+}
+
+.profile-item:last-child {
+  border-bottom: none;
+}

@@ -2,7 +2,7 @@ import { Meme, Caption, Association } from './MCAModels.mjs';
 import {dbMeme} from './db.mjs';
 import dayjs from 'dayjs';
 
-// Funzione per ottenere 7 meme casuali e non ancora usati
+// Funzione per ottenere 1 meme casuale e non ancora usati
 export const getRandomMeme = () => {
     return new Promise((resolve, reject) => {
         const sqlSelect = 'SELECT * FROM MEME WHERE used = 0 ORDER BY RANDOM() LIMIT 1';
@@ -24,6 +24,8 @@ export const getRandomMeme = () => {
         });
     });
 };
+
+
 
 export const restoreAllMemes = () => {
     return new Promise((resolve, reject) => {
@@ -83,13 +85,22 @@ export const isCaptionAssociatedToMeme = (idMeme, idCaption) => {
         });
     });
 }
+const shuffleArray = (array) => {
+    for(let i = array.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        const temp = array[i];
+        array[i]=array[j];
+        array[j]=temp;
+    }
+    return array;
+}
 
 // Funzione per recuperare 7 caption, 5 casuali e 2 associate a un meme
 export const getSevenCaptions = (idMeme) => {
     return new Promise((resolve, reject) => {
         const correctCaptions = [];
         const allCorrectCaptionIds = [];
-        const finalCaptions = [];
+        let finalCaptions = [];
 
         // Estraggo tutte le caption associate al meme
         const sqlCorrect = 'SELECT * FROM associations WHERE IdMeme = ? ORDER BY RANDOM() LIMIT 2';
@@ -130,7 +141,8 @@ export const getSevenCaptions = (idMeme) => {
                                         rows.forEach(row => {
                                             finalCaptions.push(new Caption(row.id, row.text));
                                         });
-                                        resolve(finalCaptions);
+                                        finalCaptions = shuffleArray(finalCaptions);
+                                        resolve(shuffleArray(finalCaptions));
                                     }
                                 });
                             }

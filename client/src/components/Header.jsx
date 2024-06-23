@@ -43,7 +43,7 @@ export function Header(props){
     <tr width="100%">
       <td width="70%"><h1 className="text-white">What do you <span style={{ color: '#dd3a3a', textShadow: '1px 1px black' }}>Meme</span>?</h1></td>
       <td width="10%">{props.loggedIn && <Button style={{cursor:"pointer"}} className="button-menu" onClick={()=>navigate('/menu')}>Menu</Button>}</td>
-      <td width="10%">{props.loggedIn && <Button style={{cursor:"pointer"}} onClick={()=>navigate('/menu/history')} className="button-menu">History</Button>}</td>
+      <td width="10%">{props.loggedIn && <Button style={{cursor:"pointer"}} onClick={()=>navigate('/menu/history')} className="button-menu">Profile</Button>}</td>
       <td width="10%">{props.loggedIn ? <LogoutButton logout={props.logout} /> : <LoginButton />}</td>
     </tr>
     </tbody>

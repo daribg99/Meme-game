@@ -34,6 +34,19 @@ export function History(props) {
 
     return (
         <>
+            <div className="profile-container">
+                <h1>Profile</h1>
+                <div className="profile-details">
+                    <div className="profile-item">
+                        <h3>Name:</h3>
+                        <p>{props.user.name}</p>
+                    </div>
+                    <div className="profile-item">
+                        <h3>Email:</h3>
+                        <p>{props.user.username}</p>
+                    </div>
+                </div>
+            </div>
             <h1 align="center">This is your game's history {props.user ? props.user.name : null}</h1>
             {Object.keys(groupedHistory).map((gameId) => (
                 <div key={gameId} align="center">
