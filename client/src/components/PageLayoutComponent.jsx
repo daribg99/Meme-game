@@ -82,7 +82,7 @@ function TableCaptions(props) {
                 const correctCaption = await API.getCaptionByIdMeme(meme.id); // qua ho tutte le captions corrette
                 const idCaptionGameRound = props.captions.map(c => c.id);
                 const correctCaptionsFiltered = correctCaption.filter(caption => idCaptionGameRound.includes(caption.id));
-                setModalBody(`Not so good...incorrect caption. 0 points. The right caption was: ${correctCaptionsFiltered.map(c => c.text).join(" ")}`);
+                setModalBody(`Not so good...incorrect caption. 0 points. The right caption was: "${correctCaptionsFiltered.map(c => c.text).join(`" && "`)}"`);
             }
 
         } catch (error) {
