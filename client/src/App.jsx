@@ -66,7 +66,6 @@ const handleLogin = async (credentials) => {
   setFeedback("Welcome, "+user.name);
 };
 const handleLogout = async () => {
-  console.log("Logging out...");
   await API.logOut();
   // clean up everything
   setLoggedIn(false); setUser(null);

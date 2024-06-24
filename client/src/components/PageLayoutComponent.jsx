@@ -16,6 +16,7 @@ function TableCaptions(props) {
     const [points, setPoints] = useState(0);
     const [historyRound, setHistoryRound] = useState([]);
     const [filteredRounds, setFilteredRounds] = useState([]);
+    const [correctCaption, setCorrectCaption] = useState([]);
 
 
 
@@ -23,10 +24,12 @@ function TableCaptions(props) {
         const timerFunction = async () => {
             if (!isTimerActive) return;
             if (timeLeft === 0) {
+                setSelectedCaption(1); // disable all buttons
                 const correctCaption = await API.getCaptionByIdMeme(props.meme.id); // qua ho tutte le captions corrette
                 const idCaptionGameRound = props.captions.map(c => c.id);
                 const correctCaptionsFiltered = correctCaption.filter(caption => idCaptionGameRound.includes(caption.id));
-                setModalBody(`Time's up: 0 points. The right caption was: ${correctCaptionsFiltered.map(c => c.text).join(" ")}`);
+                setCorrectCaption(correctCaptionsFiltered);
+                setModalBody(`Time's up: 0 points. The right caption was:`);
                 const roundSave = {
                     roundId: round,
                     userId: props.user ? props.user.id : null,
@@ -35,9 +38,10 @@ function TableCaptions(props) {
                     meme: props.meme,
                     text: "Time's up!"
                 };
-                setHistoryRound([...historyRound, roundSave]);
+                const updatedHistoryRound = [...historyRound, roundSave];
+                setHistoryRound(updatedHistoryRound);
                 if (props.loggedIn && round === 3) {
-                    await registerRounds(historyRound);
+                    await registerRounds(updatedHistoryRound);
                     setFilteredRounds(historyRound.filter(round => round.points === 5));
                 }
                 setModalShow(true);
@@ -79,10 +83,12 @@ function TableCaptions(props) {
             setModalBody(isAssociated ? "Good job! It's correct! You got 5 points!" : "Not so good...incorrect caption. 0 points.");
 
             if (!isAssociated) {
-                const correctCaption = await API.getCaptionByIdMeme(meme.id); // qua ho tutte le captions corrette
+                const correctCaptionVar = await API.getCaptionByIdMeme(meme.id); // qua ho tutte le captions corrette
                 const idCaptionGameRound = props.captions.map(c => c.id);
-                const correctCaptionsFiltered = correctCaption.filter(caption => idCaptionGameRound.includes(caption.id));
-                setModalBody(`Not so good...incorrect caption. 0 points. The right caption was: "${correctCaptionsFiltered.map(c => c.text).join(`" && "`)}"`);
+                const correctCaptionsFiltered = correctCaptionVar.filter(caption => idCaptionGameRound.includes(caption.id));
+                setCorrectCaption(correctCaptionsFiltered);
+                //setModalBody(`Not so good...incorrect caption. 0 points. The right caption was: "${correctCaptionsFiltered.map(c => c.text).join(`" && "`)}"`);
+                setModalBody(`Not so good...incorrect caption. 0 points. The right caption was:`);
             }
 
         } catch (error) {
@@ -101,6 +107,8 @@ function TableCaptions(props) {
     return (
         <>
             <MyVerticallyCenteredModal
+                setCorrectCaption={setCorrectCaption}
+                correctCaption={correctCaption}
                 filteredRounds={filteredRounds}
                 user={props.user}
                 setHistoryRound={setHistoryRound}
@@ -139,7 +147,7 @@ function TableCaptions(props) {
                     <Button className="button-captions"
                         variant="primary"
                         onClick={() => handleButtonClick(props.meme, caption)}
-                        disabled={selectedCaption !== null && selectedCaption !== caption.id} // Disabilita il pulsante se è stata selezionata una caption
+                        disabled={selectedCaption !== null} // Disabilita il pulsante se è stata selezionata una caption
                     >
                         {caption.text}
                     </Button>
@@ -151,7 +159,6 @@ function TableCaptions(props) {
 
 function MyVerticallyCenteredModal(props) {
     const navigate = useNavigate();
-    //console.log("Round con risposta corretta: ", filteredRounds);
     const handlePlayAnotherGameOrRound = async () => {
         if (props.loggedIn) {
             if (props.round === 3) { // Se il round è 3 (ultimo round)
@@ -173,6 +180,7 @@ function MyVerticallyCenteredModal(props) {
         props.setSelectedCaption(null); // Resetta la caption selezionata
         props.setIsTimerActive(true); // Riattiva il timer
         props.onHide();
+        props.setCorrectCaption([]);
     };
 
     return (
@@ -186,6 +194,13 @@ function MyVerticallyCenteredModal(props) {
         >
             <Modal.Body>
                 <h4>{props.modalBody}</h4>
+                <div>
+    {props.correctCaption !== undefined && props.correctCaption.map((element, index) => (
+      <div key={index}>
+        <h4>{element.text}</h4>
+      </div>
+    ))}
+  </div>
                 {props.loggedIn && <h5>Current Points: {props.points}</h5>}
                 {props.loggedIn && props.round === 3 && props.filteredRounds.length > 0 && (
                     <Table striped bordered hover align="center">
