@@ -22,6 +22,7 @@ function TableCaptions(props) {
         const timerFunction = async () => {
             if (!isTimerActive) return;
             if (timeLeft === 0) {
+                props.setTimeLeftGame(0);
                 setSelectedCaption(1); // to disable all buttons, random number
                 const correctCaptions = await API.getCaptionByIdMeme(props.meme.id); // all correct captions for that meme
                 const idCaptionGameRound = props.captions.map(c => c.id); // i need only id of captions for that round
@@ -45,7 +46,7 @@ function TableCaptions(props) {
                 setModalShow(true);
                 return;
             }
-
+           
             const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
             props.setTimeLeftGame(timeLeft);
 
