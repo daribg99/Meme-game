@@ -1,6 +1,4 @@
 import { useEffect, useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
 import './App.css'
 import { Menu } from './components/Menu.jsx';
 import { LoginForm } from './components/AuthComponents.jsx';
@@ -8,7 +6,6 @@ import { NotFound } from './components/NotFoundComponent.jsx';
 import {  Routes, Route } from 'react-router-dom';
 import { Game } from './components/PageLayoutComponent.jsx';
 import { History } from './components/History.jsx';
-import { Outlet } from 'react-router-dom';
 import { Header } from './components/Header.jsx';
 
 
@@ -20,8 +17,6 @@ function App() {
 const [feedback, setFeedback] = useState('');
 
   const [message, setMessage] = useState({ msg: '', type: '' });
-  const [count, setCount] = useState(0)
-
   const [meme,setMeme] = useState(null);
   const [captions,setCaptions] = useState([]);
   const [shouldRefresh, setShouldRefresh] = useState(true);
@@ -52,6 +47,7 @@ useEffect(() => {
       if (e.message === "Unauthorized") {
         setLoggedIn(false);
         setUser(null);
+        console.log("User not logged in");
       } else {
         if (loggedIn) { // printing error only if the state is inconsistent (i.e., the app was configured to be logged-in)
           setFeedbackFromError(e);

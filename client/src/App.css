@@ -80,7 +80,7 @@ body {
   width:70%;
   height:60px;
   border-width: 0px;
-  color:#fff;
+  color:#ffffff;
   font-weight:bold;
   border-radius:10px;
   background:#386d83;
@@ -108,7 +108,7 @@ body {
   width: 90%;
   padding: 5px;
   margin:auto;
-  margin-top: 2%;
+  margin-top: 1%;
 }
 
 .header-testo {

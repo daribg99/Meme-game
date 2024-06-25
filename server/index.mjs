@@ -7,7 +7,6 @@ import passport from 'passport';
 import LocalStrategy from 'passport-local';
 import session from 'express-session';
 import { fileURLToPath } from 'url';
-
 import { getRandomMeme, getSevenCaptions, restoreAllMemes, isCaptionAssociatedToMeme,getCaptionByIdMeme,registerRound,getHistory } from './mca-dao.mjs';
 import { check } from 'express-validator';
 

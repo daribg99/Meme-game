@@ -5,10 +5,11 @@ import { useEffect, useState } from "react";
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
 import { Table } from 'react-bootstrap';
+import ProgressBar from 'react-bootstrap/ProgressBar';
 
 function TableCaptions(props) {
     const [modalBody, setModalBody] = useState('');
-    const [selectedCaption, setSelectedCaption] = useState(null); 
+    const [selectedCaption, setSelectedCaption] = useState(null);
     const [modalShow, setModalShow] = useState(false);
     const [round, setRound] = useState(1);
     const [timeLeft, setTimeLeft] = useState(30);
@@ -19,7 +20,6 @@ function TableCaptions(props) {
     const [correctCaption, setCorrectCaption] = useState([]);
 
 
-
     useEffect(() => {
         const timerFunction = async () => {
             if (!isTimerActive) return;
@@ -27,7 +27,7 @@ function TableCaptions(props) {
                 setSelectedCaption(1); // disable all buttons
                 const correctCaption = await API.getCaptionByIdMeme(props.meme.id); // all correct captions
                 const idCaptionGameRound = props.captions.map(c => c.id);
-                const correctCaptionsFiltered = correctCaption.filter(caption => idCaptionGameRound.includes(caption.id)); 
+                const correctCaptionsFiltered = correctCaption.filter(caption => idCaptionGameRound.includes(caption.id));
                 setCorrectCaption(correctCaptionsFiltered); // correct captions for the game round
                 setModalBody(`Time's up: 0 points. The right caption was:`);
                 const roundSave = {
@@ -49,6 +49,8 @@ function TableCaptions(props) {
             }
 
             const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
+            console.log("time left", timeLeft);
+            props.setTimeLeftGame(timeLeft);
 
             return () => clearTimeout(timer); // Clean up the timer on component unmount or when timeLeft changes
         }; timerFunction();
@@ -83,7 +85,7 @@ function TableCaptions(props) {
             setModalBody(isAssociated ? "Good job! It's correct! You got 5 points!" : "Not so good...incorrect caption. 0 points.");
 
             if (!isAssociated) {
-                const correctCaptionVar = await API.getCaptionByIdMeme(meme.id); 
+                const correctCaptionVar = await API.getCaptionByIdMeme(meme.id);
                 const idCaptionGameRound = props.captions.map(c => c.id);
                 const correctCaptionsFiltered = correctCaptionVar.filter(caption => idCaptionGameRound.includes(caption.id));
                 setCorrectCaption(correctCaptionsFiltered);
@@ -93,7 +95,7 @@ function TableCaptions(props) {
         } catch (error) {
             setModalBody("Error during fetch of captions");
         }
-        setModalShow(true); 
+        setModalShow(true);
     };
 
     const registerRounds = async (rounds) => {
@@ -123,20 +125,15 @@ function TableCaptions(props) {
                 setRound={setRound}
                 meme={props.meme}
                 onHide={() => setModalShow(false)}
-                modalBody={modalBody} 
-                points={points} 
+                modalBody={modalBody}
+                points={points}
             />
-
+        
             <div >
                 <div style={{ display: "flex" }}>
                     <div style={{ width: "50%" }}>
                         <div style={{ marginBottom: "10px" }}>
-                            <h1>Choose a caption</h1>
-                        </div>
-                    </div>
-                    <div style={{ width: "40%" }}>
-                        <div style={{ marginBottom: "10px" }}>
-                            <h1 style={{ color: "#dd3a3a" }}> {timeLeft} seconds</h1>
+                            
                         </div>
                     </div>
                 </div>
@@ -146,7 +143,7 @@ function TableCaptions(props) {
                     <Button className="button-captions"
                         variant="primary"
                         onClick={() => handleButtonClick(props.meme, caption)}
-                        disabled={selectedCaption !== null} 
+                        disabled={selectedCaption !== null}
                     >
                         {caption.text}
                     </Button>
@@ -160,24 +157,24 @@ function MyVerticallyCenteredModal(props) {
     const navigate = useNavigate();
     const handlePlayAnotherGameOrRound = async () => {
         if (props.loggedIn) {
-            if (props.round === 3) { 
-                props.setPoints(0); 
-                props.setRound(1); 
-                props.setHistoryRound([]); 
-                await API.restoreAllMemes(); 
+            if (props.round === 3) {
+                props.setPoints(0);
+                props.setRound(1);
+                props.setHistoryRound([]);
+                await API.restoreAllMemes();
             } else {
-                props.setRound(prev => prev + 1); 
+                props.setRound(prev => prev + 1);
             }
         } else {
-            await API.restoreAllMemes(); 
+            await API.restoreAllMemes();
             props.setRound(1);
             props.setPoints(0);
         }
 
-        props.setShouldRefresh(prev => !prev); 
-        props.setTimeLeft(30); 
-        props.setSelectedCaption(null); 
-        props.setIsTimerActive(true); 
+        props.setShouldRefresh(prev => !prev);
+        props.setTimeLeft(30);
+        props.setSelectedCaption(null);
+        props.setIsTimerActive(true);
         props.onHide();
         props.setCorrectCaption([]);
     };
@@ -190,16 +187,18 @@ function MyVerticallyCenteredModal(props) {
             size="lg"
             aria-labelledby="contained-modal-title-vcenter"
             centered
+            backdrop="static"
+            keyboard={false}
         >
             <Modal.Body>
                 <h4>{props.modalBody}</h4>
                 <div>
-    {props.correctCaption !== undefined && props.correctCaption.map((element, index) => (
-      <div key={index}>
-        <h4>{element.text}</h4>
-      </div>
-    ))}
-  </div>
+                    {props.correctCaption !== undefined && props.correctCaption.map((element, index) => (
+                        <div key={index}>
+                            <h4>{element.text}</h4>
+                        </div>
+                    ))}
+                </div>
                 {props.loggedIn && <h5>Current Points: {props.points}</h5>}
                 {props.loggedIn && props.round === 3 && props.filteredRounds.length > 0 && (
                     <Table striped bordered hover align="center">
@@ -243,13 +242,26 @@ function MyVerticallyCenteredModal(props) {
     );
 }
 
+
+
 export function Game(props) {
+    const [timeLeftGame, setTimeLeftGame] = useState(30);
+    
     return (
         <>
+            <h1 style={{
+                fontFamily: 'Arial, sans-serif',
+                textAlign: 'center',
+                color: timeLeftGame >= 20 ? '#00cc00' : timeLeftGame >= 10 ? '#d89821' : '#ff0000'
+            }}>
+                {timeLeftGame} seconds
+            </h1>
+            <h3 align="center">Choose a caption:</h3>
             <div className="game">
-                <div style={{ display: "flex", padding: "10px" }}>
+                 <div style={{ display: "flex", padding: "10px" }}>
                     <div style={{ width: "50%", marginRight: "20px" }}>
-                        <div style={{ padding: "80px", marginBottom: "30px" }}>
+                        <div style={{ padding: "50px", marginBottom: "50px" }}>
+
                             <Image
                                 src={`http://localhost:3001/public/images/${props.meme.image}`}
                                 rounded
@@ -260,7 +272,7 @@ export function Game(props) {
                     </div>
                     <div>
                         <div style={{ marginBottom: "10px" }}>
-                            <TableCaptions user={props.user} loggedIn={props.loggedIn} setShouldRefresh={props.setShouldRefresh} meme={props.meme} captions={props.captions} />
+                            <TableCaptions setTimeLeftGame={setTimeLeftGame} user={props.user} loggedIn={props.loggedIn} setShouldRefresh={props.setShouldRefresh} meme={props.meme} captions={props.captions} />
                         </div>
                     </div>
                 </div>
