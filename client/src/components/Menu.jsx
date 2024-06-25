@@ -20,7 +20,8 @@ export function Menu(props) {
                     height: '80px',
                     fontSize: '1.5rem',
                     transition: 'transform 0.3s ease', // add transition to the button
-                    borderRadius: '10px'
+                    borderRadius: '10px',
+                    cursor: "pointer"
                 }}
                 onMouseEnter={(e) => {
                     e.target.style.transform = 'scale(1.1)'; // Zoom in the button

@@ -220,11 +220,26 @@ function MyVerticallyCenteredModal(props) {
                 <br></br>
                 <Modal.Footer>
                     {(props.loggedIn && props.round !== 3) ? (
-                        <Button className="button-modal" onClick={handlePlayAnotherGameOrRound}>Next Round</Button>
+                        <Button className="button-modal" onClick={handlePlayAnotherGameOrRound} onMouseEnter={(e) => {
+                            e.target.style.transform = 'scale(1.1)';
+                        }}
+                            onMouseLeave={(e) => {
+                                e.target.style.transform = 'scale(1)';
+                            }}>Next Round</Button>
                     ) : (
-                        <Button className="button-modal" onClick={handlePlayAnotherGameOrRound}>Play Another Game</Button>
+                        <Button className="button-modal" onClick={handlePlayAnotherGameOrRound} onMouseEnter={(e) => {
+                            e.target.style.transform = 'scale(1.1)';
+                        }}
+                            onMouseLeave={(e) => {
+                                e.target.style.transform = 'scale(1)';
+                            }}>Play Another Game</Button>
                     )}
-                    <Button className="button-modal" onClick={async () => { await API.restoreAllMemes(), navigate('/menu') }}>Back to menu</Button>
+                    <Button className="button-modal" style={{ backgroundColor: "#e32c1b" }} onClick={async () => { await API.restoreAllMemes(), navigate('/menu') }} onMouseEnter={(e) => {
+                        e.target.style.transform = 'scale(1.1)';
+                    }}
+                        onMouseLeave={(e) => {
+                            e.target.style.transform = 'scale(1)';
+                        }}>Back to menu</Button>
                 </Modal.Footer>
             </Modal>
         </>

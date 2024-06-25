@@ -31,7 +31,7 @@ export function History(props) {
     };
 
     const groupedHistory = groupByGameId(history);
-
+    
     return (
         <>
             <div className="profile-container">
@@ -48,9 +48,11 @@ export function History(props) {
                 </div>
             </div>
             <h1 align="center">This is your game's history, {props.user ? props.user.name : null}</h1>
+            {Object.keys(groupedHistory).length===0 &&  <h2 align="center">There are no games yet, play one!</h2>}
+            
             {Object.keys(groupedHistory).map((gameId) => (
                 <div key={gameId} align="center">
-                    <h2 align="center">Game: {gameId} - Total Score: {groupedHistory[gameId].totalScore}</h2> {/* Mostra il punteggio totale del gioco */}
+                    <h2 align="center">Game: {gameId} - Total Score: {groupedHistory[gameId].totalScore}</h2> 
                     <Table striped bordered hover className="tg">
                         <thead>
                             <tr>

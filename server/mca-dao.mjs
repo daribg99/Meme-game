@@ -29,7 +29,7 @@ export const getRandomMeme = () => {
 // Function to restore all memes
 export const restoreAllMemes = () => {
     return new Promise((resolve, reject) => {
-        const sql = 'UPDATE meme SET Used = 0';
+        const sql = 'UPDATE MEME SET Used = 0';
         dbMeme.run(sql, [], (err) => {
             if (err) {
                 reject(err);
@@ -42,7 +42,7 @@ export const restoreAllMemes = () => {
 // Function to check if a caption is associated to a meme
 export const isCaptionAssociatedToMeme = (idMeme, idCaption) => {
     return new Promise((resolve, reject) => {
-        const sql = 'SELECT * FROM associations WHERE IdMeme = ? AND IdCaption = ?';
+        const sql = 'SELECT * FROM ASSOCIATIONS WHERE IdMeme = ? AND IdCaption = ?';
         dbMeme.get(sql, [idMeme, idCaption], (err, row) => {
             if (err) {
                 reject(err);
@@ -70,7 +70,7 @@ export const getSevenCaptions = (idMeme) => {
         let finalCaptions = [];
 
         // Extracting 2 correct captions
-        const sqlCorrect = 'SELECT * FROM associations WHERE IdMeme = ? ORDER BY RANDOM() LIMIT 2';
+        const sqlCorrect = 'SELECT * FROM ASSOCIATIONS WHERE IdMeme = ? ORDER BY RANDOM() LIMIT 2';
         dbMeme.all(sqlCorrect, [idMeme], (err, rows) => {
             if (err) {
                 reject(err);
@@ -80,7 +80,7 @@ export const getSevenCaptions = (idMeme) => {
                 });
 
                 // Extracting all correct caption ids
-                const sqlAllCorrect = 'SELECT idCaption FROM associations WHERE IdMeme = ? ORDER BY RANDOM()';
+                const sqlAllCorrect = 'SELECT idCaption FROM ASSOCIATIONS WHERE IdMeme = ? ORDER BY RANDOM()';
                 dbMeme.all(sqlAllCorrect, [idMeme], (err, rows) => {
                     if (err) {
                         reject(err);
@@ -90,7 +90,7 @@ export const getSevenCaptions = (idMeme) => {
                         });
 
                         // Extracting 5 incorrect captions
-                        const sqlIncorrect = `SELECT * FROM captions WHERE id NOT IN (${allCorrectCaptionIds.join(',')}) ORDER BY RANDOM() LIMIT 5`;
+                        const sqlIncorrect = `SELECT * FROM CAPTIONS WHERE id NOT IN (${allCorrectCaptionIds.join(',')}) ORDER BY RANDOM() LIMIT 5`;
                         dbMeme.all(sqlIncorrect, (err, rows) => {
                             if (err) {
                                 reject(err);
@@ -100,7 +100,7 @@ export const getSevenCaptions = (idMeme) => {
                                 });
 
                                 // Extracting the text of the captions
-                                const sqlCaptions = `SELECT * FROM captions WHERE id IN (${correctCaptions.join(',')})`;
+                                const sqlCaptions = `SELECT * FROM CAPTIONS WHERE id IN (${correctCaptions.join(',')})`;
                                 dbMeme.all(sqlCaptions, (err, rows) => {
                                     if (err) {
                                         reject(err);
@@ -125,7 +125,7 @@ export const getSevenCaptions = (idMeme) => {
 export const getCaptionByIdMeme = (idMeme) => {
     return new Promise((resolve, reject) => {
         // ottengo gli ID delle captions associate al meme
-        const sql = 'SELECT * FROM associations WHERE IdMeme = ?';
+        const sql = 'SELECT * FROM ASSOCIATIONS WHERE IdMeme = ?';
         dbMeme.all(sql, [idMeme], (err, associationRows) => {
             if (err) {
                 reject(err);
@@ -134,7 +134,7 @@ export const getCaptionByIdMeme = (idMeme) => {
                 const captions = [];
                 const idCaptions = associationRows.map(row => row.idCaption); // Extracting ids from associationRows
                 const placeholders = idCaptions.map(() => '?').join(','); // Creating placeholders for SQL IN clause
-                const captionSql = `SELECT * FROM captions WHERE id IN (${placeholders})`;
+                const captionSql = `SELECT * FROM CAPTIONS WHERE id IN (${placeholders})`;
                 dbMeme.all(captionSql, idCaptions, (err, captionRows) => { // Executing the second query
                     if (err) {
                         reject(err);
@@ -189,7 +189,7 @@ export const registerRound = (roundId, userId, date, score, meme) => {
 // Function to get the history of a user
 export const getHistory = (userId) => {
     return new Promise((resolve, reject) => {
-        const sql = 'SELECT * FROM history WHERE userId = ?';
+        const sql = 'SELECT * FROM HISTORY WHERE userId = ?';
         dbMeme.all(sql, [userId], (err, rows) => {
             if (err) {
                 reject(err);

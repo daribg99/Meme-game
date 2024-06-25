@@ -75,7 +75,8 @@ function LoginForm(props) {
               <br></br>
               <p style={{ color: "#fff", cursor: "pointer" }} onClick={() => navigate('/menu')}>
                 <u>Do you not have an account? Play without login!</u>
-              </p>        </div>
+              </p>        
+            </div>
           </Col>
         </Row>
       </Container>
