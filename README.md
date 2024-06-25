@@ -88,7 +88,7 @@
 - `MyVerticallyCenteredModal`: tt is the modal that appears when an option is selected. It handles the end of a round or the game in case the user is not logged in. 
 ## Screenshot
 
-![Screenshot](./img/screenshot.jpg)
+![Screenshot](./public/images/screen1.png)
 
 ## Users Credentials
 
