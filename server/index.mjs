@@ -34,7 +34,7 @@ passport.use(new LocalStrategy(async function verify(username, password, callbac
     if(!user)
       return callback(null, false, 'Incorrect username or password');
 
-    return callback(null, user); // NOTE: user info in the session (all fields returned by userDao.getUserByCredentials(), i.e, id, username, name)
+    return callback(null, user); 
 }));
 
 // Serializing in the session the user object given from LocalStrategy(verify).
@@ -43,11 +43,9 @@ passport.serializeUser(function (user, callback) { // this user is id + username
 });
 
 // Starting from the data in the session, we extract the current (logged-in) user.
-passport.deserializeUser(function (user, callback) { // this user is id + email + name
-    return callback(null, user); // this will be available in req.user
-
-    // In this method, if needed, we can do extra check here (e.g., double check that the user is still in the database, etc.)
-    // e.g.: return userDao.getUserById(id).then(user => callback(null, user)).catch(err => callback(err, null));
+passport.deserializeUser(function (user, callback) { 
+    return userDao.getUserById(user.id).then(user => callback(null, user)).catch(err => callback(err, null));
+    
 });
 
 
@@ -81,13 +79,7 @@ const errorFormatter = ({msg}) => {
     return msg;
 };
 /*
-const filmValidation = [
-    check('title').isString().notEmpty(),
-    check('favorite').isBoolean().optional(),
-    check('watchDate').optional({nullable: true}).isISO8601({strict: true}).toDate(),  // valid ISO date, without time
-    check('rating').optional({nullable: true}).isInt({min: 1, max: 5}),
-];
-*/
+
 
 /*** Users APIs ***/
 
@@ -205,9 +197,9 @@ app.post('/api/history',
     const { roundId, userId, date, score, meme } = req.body;
     const result = await registerRound(roundId, userId, date,score, meme );
     if (result.error) {
-        res.status(404).json(result); // Rispondi con il messaggio di errore
+        res.status(404).json(result); 
     } else {
-        res.json(result); // Rispondi con l'oggetto di successo
+        res.json(result); 
     }
 });
 // route for get player history

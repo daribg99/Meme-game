@@ -1,8 +1,8 @@
-import { Tab, Table } from "react-bootstrap";
+import { Table } from "react-bootstrap";
 import { useEffect, useState } from "react";
 import { Image } from "react-bootstrap";
 import API from '../API.js';
-import { Header } from "./Header.jsx";
+
 
 export function History(props) {
     const [history, setHistory] = useState([]);
@@ -25,7 +25,7 @@ export function History(props) {
                 };
             }
             grouped[round.gameId].rounds.push(round);
-            grouped[round.gameId].totalScore += round.score; // Aggiungi il punteggio di ogni round al punteggio totale del gioco
+            grouped[round.gameId].totalScore += round.score;
         });
         return grouped;
     };
