@@ -8,7 +8,7 @@ import LocalStrategy from 'passport-local';
 import session from 'express-session';
 import { fileURLToPath } from 'url';
 import { getRandomMeme, getSevenCaptions, restoreAllMemes, isCaptionAssociatedToMeme,getCaptionByIdMeme,registerRound,getHistory } from './mca-dao.mjs';
-import { check } from 'express-validator';
+import {check, validationResult} from 'express-validator';
 
 const userDao = new UserDao();
 
@@ -186,14 +186,19 @@ app.get('/api/memes/:id/captions',
 // route for register a round
 app.post('/api/history', 
     isLoggedIn,
-    /*
+    
     check('roundId').isInt({min: 1, max: 3}),
-    check('username').isString().notEmpty(),
-    check('date').isString().notEmpty(),
-    check('score').isInt({min: 0}),
-    check('meme').isString().notEmpty,
-    */
+    check('userId').isInt().notEmpty(),
+    check('watchDate').optional({nullable: true}).isISO8601({strict: true}).toDate(),
+    check('score').isInt({min: 0,max: 5}),
+    check('meme').isString().notEmpty(),
+        
     async (req, res) => {
+        const invalidFields = validationResult(req);
+
+        if (!invalidFields.isEmpty()) {
+            return onValidationErrors(invalidFields, res);
+        }
     const { roundId, userId, date, score, meme } = req.body;
     const result = await registerRound(roundId, userId, date,score, meme );
     if (result.error) {
