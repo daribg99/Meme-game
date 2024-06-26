@@ -81,11 +81,12 @@
 
 ## Main React Components
 
-- `LoginForm` ( `in AuthComponents.jsx` ): components that provides login form or allow to play without an account
-- `TableCaptions` ( in PageLayoutComponent.jsx ): component that provides the list of caption to be selected, and  contains the logic for handling button presses for selecting an option and controlling the modal
-(only _main_ components, minor ones may be skipped)
-- `Header`: "it is the navbar present throughout the game. It contains the name of the game, and if the user is logged in, it includes the menu, profile, and logout buttons. Otherwise, it only includes the login button.
-- `MyVerticallyCenteredModal`: tt is the modal that appears when an option is selected. It handles the end of a round or the game in case the user is not logged in. 
+- `LoginForm` ( in `AuthComponents.jsx` ): components that provides login form or allow to play without an account
+- `Header`( in `Header.jsx`): "it is the navbar present throughout the game. It contains the name of the game, and if the user is logged in, it includes the menu, profile, and logout buttons. Otherwise, it only includes the login button.
+- `Game` ( in `PageLayoutComponent.jsx` ): componenet to set page layout 
+- `Menu` ( in `Menu.jsx` ): it contains the button to start and game, and allow to view user profile if he is logged in
+- `TableCaptions` ( in `PageLayoutComponent.jsx` ): component that provides the list of caption to be selected, and  contains the logic for handling button presses for selecting an option and controlling the modal
+- `MyVerticallyCenteredModal` ( in `TableCaptions` ): it is the modal that appears when an option is selected. It handles the end of a round or the game in case the user is not logged in. 
 ## Screenshot
 
 ![Screenshot](./images_readme/screen1.png)

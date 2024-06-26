@@ -22,7 +22,6 @@ function App() {
   const [shouldRefresh, setShouldRefresh] = useState(true);
 
   useEffect(() => {
-    console.log("App.js: useEffect");
     const fetchMemeAndCaptions = async () => {
       try {
         const meme = await API.getRandomMeme();

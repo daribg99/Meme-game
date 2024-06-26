@@ -97,9 +97,6 @@ app.post('/api/sessions', function(req, res, next) {
         req.login(user, (err) => {
           if (err)
             return next(err);
-
-          // req.user contains the authenticated user, we send all the user info back
-          // this is coming from userDao.getUserByCredentials() in LocalStratecy Verify Function
           return res.json(req.user);
         });
     })(req, res, next);
